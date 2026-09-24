@@ -1,0 +1,120 @@
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+using NpgsqlTypes;
+using RoomieApp.Model.Entities;
+
+namespace RoomieApp.Model.Repositories;
+
+public class ScheduleRepository : BaseRepository
+{
+    public ScheduleRepository(IConfiguration configuration) : base(configuration) { }
+
+    public List<Schedule> GetSchedules()
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = "select * from schedule order by duedate";
+        return ReadSchedules(dbConn, cmd);
+    }
+
+    // Alle opgaver for én bestemt roomie, fx T001
+    public List<Schedule> GetSchedulesByTenant(string tenantId)
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = "select * from schedule where tenant_id = @tenantid order by duedate";
+        cmd.Parameters.AddWithValue("@tenantid", NpgsqlDbType.Varchar, tenantId);
+        return ReadSchedules(dbConn, cmd);
+    }
+
+    public Schedule? GetScheduleById(string id)
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = "select * from schedule where schedule_id = @id";
+        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, id);
+
+        using var data = GetData(dbConn, cmd);
+        return data.Read() ? ReadSchedule(data) : null;
+    }
+
+    public bool InsertSchedule(Schedule s)
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = @"
+insert into schedule (schedule_id, tenant_id, chore_id, duedate, status)
+values (@id, @tenantid, @choreid, @duedate, @status)";
+        AddScheduleParameters(cmd, s);
+        return InsertData(dbConn, cmd);
+    }
+
+    public bool UpdateSchedule(Schedule s)
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = @"
+update schedule set
+    tenant_id = @tenantid,
+    chore_id = @choreid,
+    duedate = @duedate,
+    status = @status
+where schedule_id = @id";
+        AddScheduleParameters(cmd, s);
+        return UpdateData(dbConn, cmd);
+    }
+
+    public bool DeleteSchedule(string id)
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = "delete from schedule where schedule_id = @id";
+        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, id);
+        return DeleteData(dbConn, cmd);
+    }
+
+    // Skifter kun status på én opgave, fx til "Completed"
+    public bool SetStatus(string id, string status)
+    {
+        using var dbConn = new NpgsqlConnection(ConnectionString);
+        var cmd = dbConn.CreateCommand();
+        cmd.CommandText = "update schedule set status = @status where schedule_id = @id";
+        cmd.Parameters.AddWithValue("@status", NpgsqlDbType.Varchar, status);
+        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, id);
+        return UpdateData(dbConn, cmd);
+    }
+
+    // Insert og Update bruger de samme parametre, så de er samlet her
+    private static void AddScheduleParameters(NpgsqlCommand cmd, Schedule s)
+    {
+        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, s.ScheduleId);
+        // Npgsql accepterer ikke C#'s null, så null skal sendes som DBNull.Value
+        cmd.Parameters.AddWithValue("@tenantid", NpgsqlDbType.Varchar, (object?)s.TenantId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@choreid", NpgsqlDbType.Varchar, (object?)s.ChoreId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@duedate", NpgsqlDbType.Date, s.DueDate);
+        cmd.Parameters.AddWithValue("@status", NpgsqlDbType.Varchar, s.Status);
+    }
+
+    private List<Schedule> ReadSchedules(NpgsqlConnection dbConn, NpgsqlCommand cmd)
+    {
+        var schedules = new List<Schedule>();
+        using var data = GetData(dbConn, cmd);
+        while (data.Read())
+        {
+            schedules.Add(ReadSchedule(data));
+        }
+        return schedules;
+    }
+
+    private static Schedule ReadSchedule(NpgsqlDataReader data)
+    {
+        return new Schedule
+        {
+            ScheduleId = (string)data["schedule_id"],
+            TenantId = data["tenant_id"] as string,   // bliver null hvis feltet er tomt i databasen
+            ChoreId = data["chore_id"] as string,
+            DueDate = DateOnly.FromDateTime((DateTime)data["duedate"]),
+            Status = data["status"] as string ?? ""
+        };
+    }
+}
