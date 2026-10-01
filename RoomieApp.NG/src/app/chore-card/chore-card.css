@@ -1,0 +1,14 @@
+.card-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 360px;
+}
+.card-table td {
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+}
+.card-table td:first-child {
+  font-weight: 600;
+  background: #f4f4f4;
+  width: 40%;
+}

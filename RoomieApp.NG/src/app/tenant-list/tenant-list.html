@@ -1,0 +1,15 @@
+<h2>Roommates</h2>
+
+@if (loading) {
+  <p>Loading tenants...</p>
+} @else if (error) {
+  <p class="error">{{ error }}</p>
+} @else if (tenants.length === 0) {
+  <p>No tenants found.</p>
+} @else {
+  <div class="card-grid">
+    @for (tenant of tenants; track tenant.tenantId) {
+      <app-tenant-card [tenant]="tenant"></app-tenant-card>
+    }
+  </div>
+}

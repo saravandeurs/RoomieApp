@@ -1,0 +1,77 @@
+<h2>Overview</h2>
+
+<section>
+  <h3>Who's doing what</h3>
+
+  <label>
+    Filter by status:
+    <select [(ngModel)]="statusFilter" (ngModelChange)="loadAssignments()">
+      <option value="">All</option>
+      <option value="Pending">Pending</option>
+      <option value="Completed">Completed</option>
+      <option value="Overdue">Overdue</option>
+    </select>
+  </label>
+
+  @if (loading) {
+    <p>Loading...</p>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (assignments.length === 0) {
+    <p>No assignments found.</p>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Roommate</th>
+          <th>Chore</th>
+          <th>Room</th>
+          <th>Frequency</th>
+          <th>Due date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of assignments; track a.scheduleId) {
+          <tr [class.overdue]="a.status === 'Overdue'" [class.completed]="a.status === 'Completed'">
+            <td>{{ a.tenantName }}</td>
+            <td>{{ a.choreDescription }}</td>
+            <td>{{ a.roomName }}</td>
+            <td>{{ a.frequency }}</td>
+            <td>{{ a.dueDate }}</td>
+            <td>{{ a.status }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+<section>
+  <h3>Per-roommate summary</h3>
+
+  @if (summary.length === 0) {
+    <p>No summary data yet.</p>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Roommate</th>
+          <th>Completed</th>
+          <th>Pending</th>
+          <th>Overdue</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of summary; track s.tenantId) {
+          <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.completed }}</td>
+            <td>{{ s.pending }}</td>
+            <td>{{ s.overdue }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

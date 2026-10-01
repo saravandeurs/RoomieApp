@@ -1,0 +1,28 @@
+section {
+  margin-bottom: 32px;
+}
+.data-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.data-table th, .data-table td {
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  text-align: left;
+}
+.data-table thead {
+  background: #f4f4f4;
+}
+tr.overdue {
+  background: #fdecea;
+}
+tr.completed {
+  color: #6b6b6b;
+}
+.error {
+  color: #b00020;
+}
+label {
+  display: block;
+  margin-bottom: 12px;
+}

@@ -1,0 +1,15 @@
+<h2>Chores</h2>
+
+@if (loading) {
+  <p>Loading chores...</p>
+} @else if (error) {
+  <p class="error">{{ error }}</p>
+} @else if (chores.length === 0) {
+  <p>No chores found.</p>
+} @else {
+  <div class="card-grid">
+    @for (chore of chores; track chore.choreId) {
+      <app-chore-card [chore]="chore"></app-chore-card>
+    }
+  </div>
+}

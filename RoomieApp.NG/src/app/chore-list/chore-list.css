@@ -1,0 +1,8 @@
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.error {
+  color: #b00020;
+}

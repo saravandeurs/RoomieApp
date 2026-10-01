@@ -1,0 +1,38 @@
+<h2>Schedule</h2>
+
+@if (loading) {
+  <p>Loading schedule...</p>
+} @else if (error) {
+  <p class="error">{{ error }}</p>
+} @else if (schedules.length === 0) {
+  <p>No scheduled chores found.</p>
+} @else {
+  <table class="schedule-table">
+    <thead>
+      <tr>
+        <th>Schedule id</th>
+        <th>Tenant id</th>
+        <th>Chore id</th>
+        <th>Due date</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (schedule of schedules; track schedule.scheduleId) {
+        <tr [class.overdue]="schedule.status === 'Overdue'" [class.completed]="schedule.status === 'Completed'">
+          <td>{{ schedule.scheduleId }}</td>
+          <td>{{ schedule.tenantId ?? '(none)' }}</td>
+          <td>{{ schedule.choreId ?? '(none)' }}</td>
+          <td>{{ schedule.dueDate }}</td>
+          <td>{{ schedule.status }}</td>
+          <td>
+            @if (schedule.status !== 'Completed') {
+              <button (click)="complete(schedule)">Mark complete</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
