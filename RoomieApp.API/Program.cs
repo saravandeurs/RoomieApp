@@ -13,6 +13,17 @@ builder.Services.AddScoped<ChoreRepository>();
 builder.Services.AddScoped<ScheduleRepository>();
 builder.Services.AddScoped<OverviewRepository>();
 
+// Allow the Angular dev server (localhost:4200) to call this API
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularDev", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -21,6 +32,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseCors("AllowAngularDev");
 
 app.UseAuthorization();
 
