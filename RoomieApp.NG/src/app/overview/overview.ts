@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, NgZone, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChoreAssignment } from '../models/chore-assignment';
 import { TenantSummary } from '../models/tenant-summary';
@@ -12,6 +12,7 @@ import { OverviewService } from '../services/overview';
 })
 export class Overview implements OnInit {
   private overviewService = inject(OverviewService);
+  private ngZone = inject(NgZone);
 
   assignments: ChoreAssignment[] = [];
   summary: TenantSummary[] = [];
@@ -22,7 +23,7 @@ export class Overview implements OnInit {
   ngOnInit(): void {
     this.loadAssignments();
     this.overviewService.getSummary().subscribe({
-      next: (summary) => (this.summary = summary),
+      next: (summary) => this.ngZone.run(() => (this.summary = summary)),
       error: (err) => console.error(err)
     });
   }
@@ -31,12 +32,16 @@ export class Overview implements OnInit {
     this.loading = true;
     this.overviewService.getAssignments(this.statusFilter || undefined).subscribe({
       next: (assignments) => {
-        this.assignments = assignments;
-        this.loading = false;
+        this.ngZone.run(() => {
+          this.assignments = assignments;
+          this.loading = false;
+        });
       },
       error: (err) => {
-        this.error = 'Could not load the overview. Is the API running at http://localhost:5100?';
-        this.loading = false;
+        this.ngZone.run(() => {
+          this.error = 'Could not load the overview. Is the API running at http://localhost:5100?';
+          this.loading = false;
+        });
         console.error(err);
       }
     });

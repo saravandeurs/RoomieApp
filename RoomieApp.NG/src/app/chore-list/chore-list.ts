@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, NgZone, OnInit } from '@angular/core';
 import { ChoreCard } from '../chore-card/chore-card';
 import { Chore } from '../models/chore';
 import { ChoreService } from '../services/chore';
@@ -11,6 +11,7 @@ import { ChoreService } from '../services/chore';
 })
 export class ChoreList implements OnInit {
   private choreService = inject(ChoreService);
+  private ngZone = inject(NgZone);
 
   chores: Chore[] = [];
   loading = true;
@@ -19,12 +20,16 @@ export class ChoreList implements OnInit {
   ngOnInit(): void {
     this.choreService.getChores().subscribe({
       next: (chores) => {
-        this.chores = chores;
-        this.loading = false;
+        this.ngZone.run(() => {
+          this.chores = chores;
+          this.loading = false;
+        });
       },
       error: (err) => {
-        this.error = 'Could not load chores. Is the API running at http://localhost:5100?';
-        this.loading = false;
+        this.ngZone.run(() => {
+          this.error = 'Could not load chores. Is the API running at http://localhost:5100?';
+          this.loading = false;
+        });
         console.error(err);
       }
     });
