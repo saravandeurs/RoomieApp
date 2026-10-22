@@ -1,15 +1,47 @@
 <h2>Roommates</h2>
 
+<div class="add-bar">
+  @if (!showForm) {
+    <button class="btn" (click)="openForm()">+ Add roommate</button>
+  }
+</div>
+
+@if (showForm) {
+  <form class="add-form" (ngSubmit)="addTenant()">
+    <label>Id
+      <input name="tenantId" [(ngModel)]="newTenant.tenantId" readonly />
+    </label>
+    <label>Name
+      <input name="name" [(ngModel)]="newTenant.name" placeholder="e.g. Anna Jensen" />
+    </label>
+    <label>Email
+      <input name="email" type="email" [(ngModel)]="newTenant.email" placeholder="anna@example.com" />
+    </label>
+    <label>Move-in date
+      <input name="moveInDate" type="date" [(ngModel)]="newTenant.moveInDate" />
+    </label>
+
+    @if (formError) {
+      <p class="form-error">{{ formError }}</p>
+    }
+
+    <div class="form-actions">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
+    </div>
+  </form>
+}
+
 @if (loading) {
-  <p>Loading tenants...</p>
+  <p>Loading...</p>
 } @else if (error) {
-  <p class="error">{{ error }}</p>
+  <p class="form-error">{{ error }}</p>
 } @else if (tenants.length === 0) {
-  <p>No tenants found.</p>
+  <p>No roommates yet.</p>
 } @else {
   <div class="card-grid">
-    @for (tenant of tenants; track tenant.tenantId) {
-      <app-tenant-card [tenant]="tenant"></app-tenant-card>
+    @for (t of tenants; track t.tenantId) {
+      <app-tenant-card [tenant]="t" />
     }
   </div>
 }

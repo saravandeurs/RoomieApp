@@ -11,8 +11,8 @@
     <thead>
       <tr>
         <th>Schedule id</th>
-        <th>Tenant id</th>
-        <th>Chore id</th>
+        <th>Tenant</th>
+        <th>Chore</th>
         <th>Due date</th>
         <th>Status</th>
         <th></th>
@@ -22,8 +22,8 @@
       @for (schedule of schedules; track schedule.scheduleId) {
         <tr [class.overdue]="schedule.status === 'Overdue'" [class.completed]="schedule.status === 'Completed'">
           <td>{{ schedule.scheduleId }}</td>
-          <td>{{ schedule.tenantId ?? '(none)' }}</td>
-          <td>{{ schedule.choreId ?? '(none)' }}</td>
+          <td>{{ tenantNames[schedule.tenantId ?? ''] || schedule.tenantId }}</td>
+          <td>{{ choreNames[schedule.choreId ?? ''] || schedule.choreId }}</td>
           <td>{{ schedule.dueDate }}</td>
           <td>{{ schedule.status }}</td>
           <td>

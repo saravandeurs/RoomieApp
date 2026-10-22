@@ -1,77 +1,70 @@
-<h2>Overview</h2>
-
 <section>
-  <h3>Who's doing what</h3>
+  <h3>Roommate stats</h3>
 
-  <label>
-    Filter by status:
-    <select [(ngModel)]="statusFilter" (ngModelChange)="loadAssignments()">
-      <option value="">All</option>
-      <option value="Pending">Pending</option>
-      <option value="Completed">Completed</option>
-      <option value="Overdue">Overdue</option>
-    </select>
-  </label>
-
-  @if (loading) {
-    <p>Loading...</p>
-  } @else if (error) {
-    <p class="error">{{ error }}</p>
-  } @else if (assignments.length === 0) {
-    <p>No assignments found.</p>
+  @if (stats.length === 0) {
+    <p>No stats yet.</p>
   } @else {
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Roommate</th>
-          <th>Chore</th>
-          <th>Room</th>
-          <th>Frequency</th>
-          <th>Due date</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (a of assignments; track a.scheduleId) {
-          <tr [class.overdue]="a.status === 'Overdue'" [class.completed]="a.status === 'Completed'">
-            <td>{{ a.tenantName }}</td>
-            <td>{{ a.choreDescription }}</td>
-            <td>{{ a.roomName }}</td>
-            <td>{{ a.frequency }}</td>
-            <td>{{ a.dueDate }}</td>
-            <td>{{ a.status }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-</section>
+    <div class="stats-grid">
+      @for (s of stats; track s.name) {
+        <div class="stat-card">
+          <div class="stat-header">
+            <h4>{{ s.name }}</h4>
+            <div class="badges">
+              @if (s.isTop) { <span class="badge top">🏆 Top performer</span> }
+              @if (s.needsAttention) { <span class="badge warn">⚠️ Needs attention</span> }
+            </div>
+          </div>
 
-<section>
-  <h3>Per-roommate summary</h3>
+          <div class="numbers">
+            <div><strong>{{ s.total }}</strong><span>Total</span></div>
+            <div class="ok"><strong>{{ s.completed }}</strong><span>Done</span></div>
+            <div class="wait"><strong>{{ s.pending }}</strong><span>Pending</span></div>
+            <div class="late"><strong>{{ s.overdue }}</strong><span>Overdue</span></div>
+          </div>
 
-  @if (summary.length === 0) {
-    <p>No summary data yet.</p>
-  } @else {
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Roommate</th>
-          <th>Completed</th>
-          <th>Pending</th>
-          <th>Overdue</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (s of summary; track s.tenantId) {
-          <tr>
-            <td>{{ s.name }}</td>
-            <td>{{ s.completed }}</td>
-            <td>{{ s.pending }}</td>
-            <td>{{ s.overdue }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+          <div class="bar-label">
+            <span>Completion</span><span>{{ s.completionRate }}%</span>
+          </div>
+          <div class="bar"><div class="fill" [style.width.%]="s.completionRate"></div></div>
+
+          <div class="bar-label">
+            <span>Reliability</span><span>{{ s.reliability }}%</span>
+          </div>
+          <div class="bar"><div class="fill reliability" [style.width.%]="s.reliability"></div></div>
+
+          <ul class="extra">
+            <li>
+              <span>Next chore</span>
+              @if (s.nextChore) {
+                {{ s.nextChore.choreDescription }} · {{ s.nextChore.dueDate }}
+              } @else {
+                All done 🎉
+              }
+            </li>
+            <li><span>Favourite room</span>{{ s.favoriteRoom ?? '-' }}</li>
+          </ul>
+
+          <details class="chore-dropdown">
+            <summary>Show chores ({{ s.total }})</summary>
+            <ul class="chore-list">
+              @for (c of s.chores; track c.scheduleId) {
+                <li>
+                  <div class="chore-info">
+                    <strong>{{ c.choreDescription }}</strong>
+                    <span>{{ c.roomName }} · {{ c.dueDate }}</span>
+                  </div>
+                  <span class="status"
+                        [class.ok]="c.status === 'Completed'"
+                        [class.wait]="c.status === 'Pending'"
+                        [class.late]="c.status === 'Overdue'">
+                    {{ c.status }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </details>
+        </div>
+      }
+    </div>
   }
 </section>

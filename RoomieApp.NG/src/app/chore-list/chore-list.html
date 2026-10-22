@@ -1,15 +1,51 @@
 <h2>Chores</h2>
 
+<div class="add-bar">
+  @if (!showForm) {
+    <button class="btn" (click)="openForm()">+ Add chore</button>
+  }
+</div>
+
+@if (showForm) {
+  <form class="add-form" (ngSubmit)="addChore()">
+    <label>Id
+      <input name="choreId" [(ngModel)]="newChore.choreId" readonly />
+    </label>
+    <label>Description
+      <input name="description" [(ngModel)]="newChore.description" placeholder="e.g. Clean the bathroom" />
+    </label>
+    <label>Room
+      <input name="roomName" [(ngModel)]="newChore.roomName" placeholder="e.g. Bathroom" />
+    </label>
+    <label>Frequency
+      <select name="frequency" [(ngModel)]="newChore.frequency">
+        @for (f of frequencies; track f) {
+          <option [value]="f">{{ f }}</option>
+        }
+      </select>
+    </label>
+
+    @if (formError) {
+      <p class="form-error">{{ formError }}</p>
+    }
+
+    <div class="form-actions">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
+    </div>
+  </form>
+}
+
 @if (loading) {
-  <p>Loading chores...</p>
+  <p>Loading...</p>
 } @else if (error) {
-  <p class="error">{{ error }}</p>
+  <p class="form-error">{{ error }}</p>
 } @else if (chores.length === 0) {
-  <p>No chores found.</p>
+  <p>No chores yet.</p>
 } @else {
   <div class="card-grid">
-    @for (chore of chores; track chore.choreId) {
-      <app-chore-card [chore]="chore"></app-chore-card>
+    @for (c of chores; track c.choreId) {
+      <app-chore-card [chore]="c" />
     }
   </div>
 }

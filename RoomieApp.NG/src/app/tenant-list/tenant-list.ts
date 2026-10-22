@@ -1,11 +1,12 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TenantCard } from '../tenant-card/tenant-card';
 import { Tenant } from '../models/tenant';
 import { TenantService } from '../services/tenant';
 
 @Component({
   selector: 'app-tenant-list',
-  imports: [TenantCard],
+  imports: [TenantCard, FormsModule],
   templateUrl: './tenant-list.html',
   styleUrl: './tenant-list.css'
 })
@@ -17,7 +18,15 @@ export class TenantList implements OnInit {
   loading = true;
   error: string | null = null;
 
+  showForm = false;
+  formError: string | null = null;
+  newTenant: Tenant = this.emptyTenant();
+
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
     this.tenantService.getTenants().subscribe({
       next: (tenants) => {
         this.tenants = tenants;
@@ -31,5 +40,40 @@ export class TenantList implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  openForm(): void {
+    this.newTenant = this.emptyTenant();
+    this.newTenant.tenantId = this.nextId();
+    this.formError = null;
+    this.showForm = true;
+  }
+
+  addTenant(): void {
+    if (!this.newTenant.name || !this.newTenant.email || !this.newTenant.moveInDate) {
+      this.formError = 'Please fill in all fields.';
+      return;
+    }
+    this.tenantService.createTenant(this.newTenant).subscribe({
+      next: () => {
+        this.showForm = false;
+        this.load();
+      },
+      error: (err) => {
+        this.formError = typeof err.error === 'string' ? err.error : 'Could not save the roommate.';
+        this.cdr.detectChanges();
+        console.error(err);
+      }
+    });
+  }
+
+  private nextId(): string {
+    const numbers = this.tenants.map(t => parseInt(t.tenantId.replace(/\D/g, ''), 10) || 0);
+    const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
+    return 'T' + String(next).padStart(3, '0');
+  }
+
+  private emptyTenant(): Tenant {
+    return { tenantId: '', name: '', email: '', moveInDate: '' };
   }
 }
