@@ -5,4 +5,5 @@ export interface Chore {
   description: string;
   roomName: string;
   frequency: ChoreFrequency;
+  points: number;
 }

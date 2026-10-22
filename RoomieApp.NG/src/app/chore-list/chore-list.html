@@ -6,6 +6,15 @@
   }
 </div>
 
+@if (changedCount > 0) {
+  <div class="unsaved-bar">
+    <span>Unsaved point changes on {{ changedCount }} {{ changedCount === 1 ? 'chore' : 'chores' }}.</span>
+    <button class="btn small" (click)="saveAll()" [disabled]="savingAll">
+      {{ savingAll ? 'Saving...' : 'Save all' }}
+    </button>
+  </div>
+}
+
 @if (showForm) {
   <form class="add-form" (ngSubmit)="addChore()">
     <label>Id
@@ -23,6 +32,9 @@
           <option [ngValue]="f">{{ f }}</option>
         }
       </select>
+    </label>
+    <label>Points
+      <input name="points" type="number" [min]="minPoints" [max]="maxPoints" [(ngModel)]="newChore.points" />
     </label>
 
     @if (formError) {
@@ -45,9 +57,27 @@
 } @else {
   <div class="card-grid">
     @for (c of chores; track c.choreId) {
-      <div class="card-wrapper">
+      <div class="card-wrapper" [class.changed]="isChanged(c)">
         <app-chore-card [chore]="c" />
-        <button class="btn danger small" (click)="deleteChore(c)">🗑 Delete</button>
+
+        <div class="card-actions">
+          <div class="points-control">
+            <span class="points-label">Points</span>
+            <button class="step" (click)="changePoints(c, -1)" [disabled]="pointsOf(c) <= minPoints" aria-label="Fewer points">−</button>
+            <span class="points-value">{{ pointsOf(c) }}</span>
+            <button class="step" (click)="changePoints(c, 1)" [disabled]="pointsOf(c) >= maxPoints" aria-label="More points">+</button>
+          </div>
+          <button class="btn danger small" (click)="deleteChore(c)">🗑 Delete</button>
+        </div>
+
+        @if (isChanged(c)) {
+          <div class="save-row">
+            <span class="change-note">{{ c.points }} → {{ pointsOf(c) }} points</span>
+            <button class="btn small" (click)="savePoints(c)" [disabled]="savingIds[c.choreId]">
+              {{ savingIds[c.choreId] ? 'Saving...' : 'Save' }}
+            </button>
+          </div>
+        }
       </div>
     }
   </div>

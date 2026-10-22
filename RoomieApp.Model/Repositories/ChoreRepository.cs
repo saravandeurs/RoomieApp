@@ -40,12 +40,13 @@ public class ChoreRepository : BaseRepository
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
-insert into chore (chore_id, description, room_name, frequency)
-values (@id, @description, @roomname, @frequency)";
+insert into chore (chore_id, description, room_name, frequency, points)
+values (@id, @description, @roomname, @frequency, @points)";
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, c.ChoreId);
         cmd.Parameters.AddWithValue("@description", NpgsqlDbType.Varchar, c.Description);
         cmd.Parameters.AddWithValue("@roomname", NpgsqlDbType.Varchar, c.RoomName);
         cmd.Parameters.AddWithValue("@frequency", NpgsqlDbType.Varchar, c.Frequency);
+        cmd.Parameters.AddWithValue("@points", NpgsqlDbType.Integer, c.Points);
         return InsertData(dbConn, cmd);
     }
 
@@ -57,11 +58,13 @@ values (@id, @description, @roomname, @frequency)";
 update chore set
     description = @description,
     room_name = @roomname,
-    frequency = @frequency
+    frequency = @frequency,
+    points = @points
 where chore_id = @id";
         cmd.Parameters.AddWithValue("@description", NpgsqlDbType.Varchar, c.Description);
         cmd.Parameters.AddWithValue("@roomname", NpgsqlDbType.Varchar, c.RoomName);
         cmd.Parameters.AddWithValue("@frequency", NpgsqlDbType.Varchar, c.Frequency);
+        cmd.Parameters.AddWithValue("@points", NpgsqlDbType.Integer, c.Points);
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, c.ChoreId);
         return UpdateData(dbConn, cmd);
     }
@@ -82,7 +85,8 @@ where chore_id = @id";
             ChoreId = (string)data["chore_id"],
             Description = data["description"] as string ?? "",
             RoomName = data["room_name"] as string ?? "",
-            Frequency = data["frequency"] as string ?? ""
+            Frequency = data["frequency"] as string ?? "",
+            Points = data["points"] is int p ? p : 1
         };
     }
 }

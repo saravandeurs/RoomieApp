@@ -1,15 +1,24 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { from, concatMap } from 'rxjs';
 import { Schedule } from '../models/schedule';
 import { Tenant } from '../models/tenant';
 import { Chore } from '../models/chore';
 import { ScheduleService } from '../services/schedule';
 import { TenantService } from '../services/tenant';
 import { ChoreService } from '../services/chore';
+import { ScheduleCalendar } from '../schedule-calendar/schedule-calendar';
+
+interface PlannedTask {
+  tenantId: string;
+  choreId: string;
+  dueDate: string;
+  points: number;
+}
 
 @Component({
   selector: 'app-schedule-list',
-  imports: [FormsModule],
+  imports: [FormsModule, ScheduleCalendar],
   templateUrl: './schedule-list.html',
   styleUrl: './schedule-list.css'
 })
@@ -27,12 +36,22 @@ export class ScheduleList implements OnInit {
   loading = true;
   error: string | null = null;
 
-  // null = "All", otherwise the chosen roommate's id
+  // Tabs: null = "All", otherwise the chosen roommate's id
   selectedTenantId: string | null = null;
 
+  // Show the schedule as cards or as a calendar
+  viewMode: 'cards' | 'calendar' = 'cards';
+
+  // Manual "Assign chore" form
   showForm = false;
   formError: string | null = null;
   newSchedule: Schedule = this.emptySchedule();
+
+  // Monthly generator
+  showGenerator = false;
+  preview: PlannedTask[] = [];
+  generatorError: string | null = null;
+  saving = false;
 
   ngOnInit(): void {
     this.tenantService.getTenants().subscribe({
@@ -56,22 +75,6 @@ export class ScheduleList implements OnInit {
     this.load();
   }
 
-  // The schedules shown on the page, filtered by the selected tab
-  get filteredSchedules(): Schedule[] {
-    if (!this.selectedTenantId) {
-      return this.schedules;
-    }
-    return this.schedules.filter(s => s.tenantId === this.selectedTenantId);
-  }
-
-  selectTenant(tenantId: string | null): void {
-    this.selectedTenantId = tenantId;
-  }
-
-  countFor(tenantId: string): number {
-    return this.schedules.filter(s => s.tenantId === tenantId).length;
-  }
-
   load(): void {
     this.loading = true;
     this.scheduleService.getSchedules().subscribe({
@@ -89,6 +92,23 @@ export class ScheduleList implements OnInit {
     });
   }
 
+  // ---------- Tabs ----------
+
+  get filteredSchedules(): Schedule[] {
+    if (!this.selectedTenantId) {
+      return this.schedules;
+    }
+    return this.schedules.filter(s => s.tenantId === this.selectedTenantId);
+  }
+
+  selectTenant(tenantId: string | null): void {
+    this.selectedTenantId = tenantId;
+  }
+
+  countFor(tenantId: string): number {
+    return this.schedules.filter(s => s.tenantId === tenantId).length;
+  }
+
   complete(schedule: Schedule): void {
     this.scheduleService.markAsCompleted(schedule.scheduleId).subscribe({
       next: () => this.load(),
@@ -96,10 +116,12 @@ export class ScheduleList implements OnInit {
     });
   }
 
+  // ---------- Manual assign form ----------
+
   openForm(): void {
+    this.showGenerator = false;
     this.newSchedule = this.emptySchedule();
-    this.newSchedule.scheduleId = this.nextId();
-    // If a roommate tab is selected, pre-fill that roommate in the form
+    this.newSchedule.scheduleId = 'S' + String(this.highestIdNumber() + 1).padStart(3, '0');
     this.newSchedule.tenantId = this.selectedTenantId;
     this.formError = null;
     this.showForm = true;
@@ -123,10 +145,147 @@ export class ScheduleList implements OnInit {
     });
   }
 
-  private nextId(): string {
+  // ---------- Monthly generator ----------
+
+  openGenerator(): void {
+    this.showForm = false;
+    this.showGenerator = true;
+    this.generate();
+  }
+
+  // Builds next month's plan week by week, based on each chore's frequency,
+  // and divides the chores so everyone ends up with (almost) the same points
+  generate(): void {
+    this.generatorError = null;
+    if (!this.tenants.length || !this.chores.length) {
+      this.preview = [];
+      this.generatorError = 'You need at least one roommate and one chore.';
+      return;
+    }
+
+    const totals: Record<string, number> = {};
+    this.tenants.forEach(t => totals[t.tenantId] = 0);
+    const lastHolder: Record<string, string> = {};
+    const plan: PlannedTask[] = [];
+    const weeks = this.weekDates();
+
+    weeks.forEach((dueDate, i) => {
+      const isLastWeek = i === weeks.length - 1;
+
+      // Weekly and daily chores every week, monthly chores only in the last week
+      const dueThisWeek = this.chores.filter(c =>
+        c.frequency === 'Weekly' ||
+        c.frequency === 'Daily' ||
+        (c.frequency === 'Monthly' && isLastWeek)
+      );
+
+      // Shuffle first, then sort by points (biggest first). Equal points stay in random order.
+      const roundChores = this.shuffle([...dueThisWeek])
+        .sort((a, b) => (b.points ?? 1) - (a.points ?? 1));
+
+      for (const chore of roundChores) {
+        const points = chore.points ?? 1;
+        // The roommate with the fewest points gets the chore (random if tied)
+        const candidates = this.shuffle([...this.tenants])
+          .sort((a, b) => totals[a.tenantId] - totals[b.tenantId]);
+
+        let chosen = candidates[0];
+        // Rotate: avoid giving the same person the same chore two weeks in a row, if it stays fair
+        if (candidates.length > 1
+            && chosen.tenantId === lastHolder[chore.choreId]
+            && totals[candidates[1].tenantId] - totals[chosen.tenantId] < points) {
+          chosen = candidates[1];
+        }
+
+        totals[chosen.tenantId] += points;
+        lastHolder[chore.choreId] = chosen.tenantId;
+        plan.push({ tenantId: chosen.tenantId, choreId: chore.choreId, dueDate, points });
+      }
+    });
+
+    this.preview = plan;
+    if (!plan.length) {
+      this.generatorError = 'No weekly, daily or monthly chores to plan.';
+    }
+  }
+
+  // Preview grouped per roommate
+  get previewByTenant(): { tenant: Tenant; total: number; tasks: PlannedTask[] }[] {
+    return this.tenants.map(tenant => {
+      const tasks = this.preview
+        .filter(p => p.tenantId === tenant.tenantId)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      return { tenant, total: tasks.reduce((sum, t) => sum + t.points, 0), tasks };
+    });
+  }
+
+  get nextMonthLabel(): string {
+    const { year, month } = this.nextMonth();
+    return new Date(year, month, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+  }
+
+  // How many assignments already exist next month (to warn about duplicates)
+  get existingNextMonth(): number {
+    const { year, month } = this.nextMonth();
+    const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+    return this.schedules.filter(s => s.dueDate.startsWith(prefix)).length;
+  }
+
+  saveGenerated(): void {
+    if (!this.preview.length) {
+      return;
+    }
+    this.saving = true;
+    let next = this.highestIdNumber() + 1;
+    const items: Schedule[] = this.preview.map(p => ({
+      scheduleId: 'S' + String(next++).padStart(3, '0'),
+      tenantId: p.tenantId,
+      choreId: p.choreId,
+      dueDate: p.dueDate,
+      status: 'Pending'
+    }));
+
+    // Save one at a time, in order
+    from(items).pipe(concatMap(s => this.scheduleService.createSchedule(s))).subscribe({
+      error: (err) => {
+        this.generatorError = 'Something went wrong while saving. Some chores may have been saved.';
+        this.saving = false;
+        this.load();
+        console.error(err);
+      },
+      complete: () => {
+        this.saving = false;
+        this.showGenerator = false;
+        this.preview = [];
+        this.load();
+      }
+    });
+  }
+
+  // The four weekly due dates next month: the 7th, 14th, 21st and 28th
+  private weekDates(): string[] {
+    const { year, month } = this.nextMonth();
+    const mm = String(month + 1).padStart(2, '0');
+    return [7, 14, 21, 28].map(day => `${year}-${mm}-${String(day).padStart(2, '0')}`);
+  }
+
+  private nextMonth(): { year: number; month: number } {
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    return { year: d.getFullYear(), month: d.getMonth() };
+  }
+
+  private shuffle<T>(list: T[]): T[] {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+
+  private highestIdNumber(): number {
     const numbers = this.schedules.map(s => parseInt(s.scheduleId.replace(/\D/g, ''), 10) || 0);
-    const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
-    return 'S' + String(next).padStart(3, '0');
+    return numbers.length ? Math.max(...numbers) : 0;
   }
 
   private emptySchedule(): Schedule {

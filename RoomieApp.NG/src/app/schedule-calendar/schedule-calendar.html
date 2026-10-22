@@ -1,0 +1,38 @@
+<div class="calendar">
+  <div class="cal-header">
+    <button class="nav" (click)="previous()" aria-label="Previous month">‹</button>
+    <h3>{{ label }}</h3>
+    <button class="nav" (click)="next()" aria-label="Next month">›</button>
+    <button class="today-btn" (click)="goToToday()">Today</button>
+  </div>
+
+  <div class="grid">
+    @for (w of weekdays; track w) {
+      <div class="weekday">{{ w }}</div>
+    }
+
+    @for (week of weeks; track $index) {
+      @for (day of week; track day.date) {
+        <div class="day" [class.outside]="!day.inMonth" [class.today]="day.isToday">
+          <span class="day-number">{{ day.day }}</span>
+          @for (item of day.items; track item.scheduleId) {
+            <div class="item"
+                 [class.ok]="item.status === 'Completed'"
+                 [class.wait]="item.status === 'Pending'"
+                 [class.late]="item.status === 'Overdue'"
+                 [title]="(choreNames[item.choreId ?? ''] || item.choreId) + ' · ' + firstName(item.tenantId) + ' · ' + item.status">
+              <span class="item-chore">{{ choreNames[item.choreId ?? ''] || item.choreId }}</span>
+              <span class="item-who">{{ firstName(item.tenantId) }}</span>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <div class="legend">
+    <span><i class="dot wait"></i>Pending</span>
+    <span><i class="dot ok"></i>Completed</span>
+    <span><i class="dot late"></i>Overdue</span>
+  </div>
+</div>

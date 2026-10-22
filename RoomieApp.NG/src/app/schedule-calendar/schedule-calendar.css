@@ -1,0 +1,142 @@
+.calendar {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cal-header h3 {
+  margin: 0;
+  min-width: 160px;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.nav {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.nav:hover,
+.today-btn:hover {
+  background: #f3f4f6;
+}
+
+.today-btn {
+  margin-left: auto;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekday {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.day {
+  min-height: 96px;
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.day.outside {
+  background: transparent;
+  opacity: 0.4;
+}
+
+.day.today {
+  outline: 2px solid #4f46e5;
+}
+
+.day-number {
+  font-size: 0.75rem;
+  color: #374151;
+  font-weight: 600;
+}
+
+.item {
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-chore {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-who {
+  opacity: 0.75;
+}
+
+.item.wait { background: #fef3c7; color: #92400e; }
+.item.ok { background: #dcfce7; color: #166534; text-decoration: line-through; }
+.item.late { background: #fee2e2; color: #991b1b; }
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: #374151;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot.wait { background: #f59e0b; }
+.dot.ok { background: #22c55e; }
+.dot.late { background: #ef4444; }
+
+@media (max-width: 700px) {
+  .day {
+    min-height: 64px;
+  }
+  .item-who {
+    display: none;
+  }
+}
