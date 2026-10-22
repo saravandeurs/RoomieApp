@@ -25,6 +25,21 @@ h2 {
   color: #111827;
 }
 
+.btn.small {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  align-self: flex-start;
+}
+
+.btn.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.btn.danger:hover {
+  background: #fecaca;
+}
+
 .add-form {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -68,4 +83,10 @@ h2 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
+}
+
+.card-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

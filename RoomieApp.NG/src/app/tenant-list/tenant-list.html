@@ -41,7 +41,10 @@
 } @else {
   <div class="card-grid">
     @for (t of tenants; track t.tenantId) {
-      <app-tenant-card [tenant]="t" />
+      <div class="card-wrapper">
+        <app-tenant-card [tenant]="t" />
+        <button class="btn danger small" (click)="deleteTenant(t)">🗑 Delete</button>
+      </div>
     }
   </div>
 }

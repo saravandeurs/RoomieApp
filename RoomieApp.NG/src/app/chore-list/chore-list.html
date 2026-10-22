@@ -20,7 +20,7 @@
     <label>Frequency
       <select name="frequency" [(ngModel)]="newChore.frequency">
         @for (f of frequencies; track f) {
-          <option [value]="f">{{ f }}</option>
+          <option [ngValue]="f">{{ f }}</option>
         }
       </select>
     </label>
@@ -45,7 +45,10 @@
 } @else {
   <div class="card-grid">
     @for (c of chores; track c.choreId) {
-      <app-chore-card [chore]="c" />
+      <div class="card-wrapper">
+        <app-chore-card [chore]="c" />
+        <button class="btn danger small" (click)="deleteChore(c)">🗑 Delete</button>
+      </div>
     }
   </div>
 }

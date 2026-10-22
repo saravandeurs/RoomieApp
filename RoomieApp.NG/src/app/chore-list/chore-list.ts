@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChoreCard } from '../chore-card/chore-card';
-import { Chore } from '../models/chore';
+import { Chore, ChoreFrequency } from '../models/chore';
 import { ChoreService } from '../services/chore';
 
 @Component({
@@ -21,7 +21,7 @@ export class ChoreList implements OnInit {
   showForm = false;
   formError: string | null = null;
   newChore: Chore = this.emptyChore();
-  frequencies = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
+  frequencies: ChoreFrequency[] = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
 
   ngOnInit(): void {
     this.load();
@@ -63,6 +63,19 @@ export class ChoreList implements OnInit {
       error: (err) => {
         this.formError = typeof err.error === 'string' ? err.error : 'Could not save the chore.';
         this.cdr.detectChanges();
+        console.error(err);
+      }
+    });
+  }
+
+  deleteChore(chore: Chore): void {
+    if (!confirm(`Delete "${chore.description}"? This cannot be undone.`)) {
+      return;
+    }
+    this.choreService.deleteChore(chore.choreId).subscribe({
+      next: () => this.load(),
+      error: (err) => {
+        alert('Could not delete this chore. It is probably still assigned to someone in the schedule. Remove those assignments first.');
         console.error(err);
       }
     });

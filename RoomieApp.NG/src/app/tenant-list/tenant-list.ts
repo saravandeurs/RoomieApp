@@ -67,6 +67,19 @@ export class TenantList implements OnInit {
     });
   }
 
+  deleteTenant(tenant: Tenant): void {
+    if (!confirm(`Delete ${tenant.name}? This cannot be undone.`)) {
+      return;
+    }
+    this.tenantService.deleteTenant(tenant.tenantId).subscribe({
+      next: () => this.load(),
+      error: (err) => {
+        alert('Could not delete this roommate. They probably still have chores in the schedule. Remove or reassign those first.');
+        console.error(err);
+      }
+    });
+  }
+
   private nextId(): string {
     const numbers = this.tenants.map(t => parseInt(t.tenantId.replace(/\D/g, ''), 10) || 0);
     const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
