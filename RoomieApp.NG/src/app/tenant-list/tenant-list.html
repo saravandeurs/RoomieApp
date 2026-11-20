@@ -7,18 +7,33 @@
 </div>
 
 @if (showForm) {
-  <form class="add-form" (ngSubmit)="addTenant()">
+  <!-- Template-driven validation (L7): the rules live in the HTML via ngModel -->
+  <form class="add-form" #tenantForm="ngForm" (ngSubmit)="addTenant(tenantForm)">
     <label>Id
       <input name="tenantId" [(ngModel)]="newTenant.tenantId" readonly />
     </label>
     <label>Name
-      <input name="name" [(ngModel)]="newTenant.name" placeholder="e.g. Anna Jensen" />
+      <input name="name" [(ngModel)]="newTenant.name" #name="ngModel"
+             required minlength="2" maxlength="50" placeholder="e.g. Anna Jensen" />
+      <!-- Only show the error after the user has left the field (touched) -->
+      @if (name.invalid && name.touched) {
+        @if (name.errors?.['required']) { <small class="field-error">Name is required.</small> }
+        @if (name.errors?.['minlength']) { <small class="field-error">Name must be at least 2 characters.</small> }
+      }
     </label>
     <label>Email
-      <input name="email" type="email" [(ngModel)]="newTenant.email" placeholder="anna@example.com" />
+      <input name="email" type="email" [(ngModel)]="newTenant.email" #email="ngModel"
+             required email maxlength="50" placeholder="anna@example.com" />
+      @if (email.invalid && email.touched) {
+        @if (email.errors?.['required']) { <small class="field-error">Email is required.</small> }
+        @if (email.errors?.['email']) { <small class="field-error">Enter a valid email, e.g. anna@example.com.</small> }
+      }
     </label>
     <label>Move-in date
-      <input name="moveInDate" type="date" [(ngModel)]="newTenant.moveInDate" />
+      <input name="moveInDate" type="date" [(ngModel)]="newTenant.moveInDate" #moveInDate="ngModel" required />
+      @if (moveInDate.invalid && moveInDate.touched) {
+        <small class="field-error">Move-in date is required.</small>
+      }
     </label>
 
     @if (formError) {
@@ -26,7 +41,8 @@
     }
 
     <div class="form-actions">
-      <button class="btn" type="submit">Save</button>
+      <!-- Disable submit while the form is invalid (L7 best practice) -->
+      <button class="btn" type="submit" [disabled]="tenantForm.invalid">Save</button>
       <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>

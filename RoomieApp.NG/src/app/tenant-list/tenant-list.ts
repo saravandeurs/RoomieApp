@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { TenantCard } from '../tenant-card/tenant-card';
 import { Tenant } from '../models/tenant';
 import { TenantService } from '../services/tenant';
@@ -49,9 +49,11 @@ export class TenantList implements OnInit {
     this.showForm = true;
   }
 
-  addTenant(): void {
-    if (!this.newTenant.name || !this.newTenant.email || !this.newTenant.moveInDate) {
-      this.formError = 'Please fill in all fields.';
+  addTenant(form: NgForm): void {
+    // The rules are in the template; here we only check the result.
+    // markAllAsTouched() makes every field show its error message.
+    if (form.invalid) {
+      form.control.markAllAsTouched();
       return;
     }
     this.tenantService.createTenant(this.newTenant).subscribe({
