@@ -162,13 +162,14 @@ export class ChoreList implements OnInit {
   // ---------- Delete ----------
 
   deleteChore(chore: Chore): void {
-    if (!confirm(`Delete "${chore.description}"? This cannot be undone.`)) {
+    // The database uses 'on delete set null', so its tasks stay in the schedule as 'Deleted chore'
+    if (!confirm(`Delete "${chore.description}"? Tasks for this chore stay in the schedule, shown as "Deleted chore". This cannot be undone.`)) {
       return;
     }
     this.choreService.deleteChore(chore.choreId).subscribe({
       next: () => this.load(),
       error: (err) => {
-        alert('Could not delete this chore. It is probably still assigned to someone in the schedule. Remove those assignments first.');
+        alert(`Could not delete "${chore.description}". Please try again.`);
         console.error(err);
       }
     });

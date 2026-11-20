@@ -68,13 +68,14 @@ export class TenantList implements OnInit {
   }
 
   deleteTenant(tenant: Tenant): void {
-    if (!confirm(`Delete ${tenant.name}? This cannot be undone.`)) {
+    // The database uses 'on delete set null', so their tasks stay in the schedule as 'Unassigned'
+    if (!confirm(`Delete ${tenant.name}? Their chores in the schedule will be kept as "Unassigned". This cannot be undone.`)) {
       return;
     }
     this.tenantService.deleteTenant(tenant.tenantId).subscribe({
       next: () => this.load(),
       error: (err) => {
-        alert('Could not delete this roommate. They probably still have chores in the schedule. Remove or reassign those first.');
+        alert(`Could not delete ${tenant.name}. Please try again.`);
         console.error(err);
       }
     });

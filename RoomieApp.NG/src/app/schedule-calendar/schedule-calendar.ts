@@ -82,8 +82,15 @@ export class ScheduleCalendar {
   }
 
   firstName(tenantId: string | null): string {
-    const name = this.tenantNames[tenantId ?? ''] ?? '';
-    return name.split(' ')[0] || (tenantId ?? '');
+    if (!tenantId) {
+      return 'Unassigned';
+    }
+    const name = this.tenantNames[tenantId] ?? '';
+    return name.split(' ')[0] || tenantId;
+  }
+
+  choreLabel(choreId: string | null): string {
+    return choreId ? (this.choreNames[choreId] ?? choreId) : 'Deleted chore';
   }
 
   private format(d: Date): string {

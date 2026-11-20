@@ -68,8 +68,15 @@ public class ChoreController : ControllerBase
     [HttpDelete("{id}")]
     public ActionResult Delete(string id)
     {
-        bool deleted = _repository.DeleteChore(id);
-        if (!deleted) return NotFound($"Chore med id '{id}' findes ikke.");
-        return Ok();
+        try
+        {
+            bool deleted = _repository.DeleteChore(id);
+            if (!deleted) return NotFound($"Chore med id '{id}' findes ikke.");
+            return Ok();
+        }
+        catch (PostgresException ex)
+        {
+            return BadRequest(ex.MessageText);
+        }
     }
 }

@@ -84,8 +84,15 @@ public class ScheduleController : ControllerBase
     [HttpDelete("{id}")]
     public ActionResult Delete(string id)
     {
-        bool deleted = _repository.DeleteSchedule(id);
-        if (!deleted) return NotFound($"Schedule med id '{id}' findes ikke.");
-        return Ok();
+        try
+        {
+            bool deleted = _repository.DeleteSchedule(id);
+            if (!deleted) return NotFound($"Schedule med id '{id}' findes ikke.");
+            return Ok();
+        }
+        catch (PostgresException ex)
+        {
+            return BadRequest(ex.MessageText);
+        }
     }
 }

@@ -128,7 +128,7 @@
            [class.overdue]="schedule.status === 'Overdue'"
            [class.completed]="schedule.status === 'Completed'">
         <div class="card-header">
-          <h3>{{ choreNames[schedule.choreId ?? ''] || schedule.choreId }}</h3>
+          <h3>{{ choreLabel(schedule.choreId) }}</h3>
           <span class="status"
                 [class.ok]="schedule.status === 'Completed'"
                 [class.wait]="schedule.status === 'Pending'"
@@ -138,7 +138,7 @@
         </div>
 
         <ul class="details">
-          <li><span>Roommate</span>{{ tenantNames[schedule.tenantId ?? ''] || schedule.tenantId }}</li>
+          <li><span>Roommate</span>{{ tenantLabel(schedule.tenantId) }}</li>
           <li><span>Due date</span>{{ schedule.dueDate }}</li>
           <li><span>Id</span>{{ schedule.scheduleId }}</li>
         </ul>

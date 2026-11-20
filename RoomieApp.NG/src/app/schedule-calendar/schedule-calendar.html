@@ -20,8 +20,8 @@
                  [class.ok]="item.status === 'Completed'"
                  [class.wait]="item.status === 'Pending'"
                  [class.late]="item.status === 'Overdue'"
-                 [title]="(choreNames[item.choreId ?? ''] || item.choreId) + ' · ' + firstName(item.tenantId) + ' · ' + item.status">
-              <span class="item-chore">{{ choreNames[item.choreId ?? ''] || item.choreId }}</span>
+                 [title]="choreLabel(item.choreId) + ' · ' + firstName(item.tenantId) + ' · ' + item.status">
+              <span class="item-chore">{{ choreLabel(item.choreId) }}</span>
               <span class="item-who">{{ firstName(item.tenantId) }}</span>
             </div>
           }

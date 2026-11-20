@@ -68,8 +68,15 @@ public class TenantController : ControllerBase
     [HttpDelete("{id}")]
     public ActionResult Delete(string id)
     {
-        bool deleted = _repository.DeleteTenant(id);
-        if (!deleted) return NotFound($"Tenant med id '{id}' findes ikke.");
-        return Ok();
+        try
+        {
+            bool deleted = _repository.DeleteTenant(id);
+            if (!deleted) return NotFound($"Tenant med id '{id}' findes ikke.");
+            return Ok();
+        }
+        catch (PostgresException ex)
+        {
+            return BadRequest(ex.MessageText);
+        }
     }
 }

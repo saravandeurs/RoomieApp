@@ -105,6 +105,15 @@ export class ScheduleList implements OnInit {
     this.selectedTenantId = tenantId;
   }
 
+  // A task whose roommate or chore was deleted has null here (on delete set null)
+  tenantLabel(tenantId: string | null): string {
+    return tenantId ? (this.tenantNames[tenantId] ?? tenantId) : 'Unassigned';
+  }
+
+  choreLabel(choreId: string | null): string {
+    return choreId ? (this.choreNames[choreId] ?? choreId) : 'Deleted chore';
+  }
+
   countFor(tenantId: string): number {
     return this.schedules.filter(s => s.tenantId === tenantId).length;
   }
