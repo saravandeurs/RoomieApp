@@ -1,7 +1,5 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ChoreAssignment } from '../models/chore-assignment';
-import { TenantSummary } from '../models/tenant-summary';
 import { OverviewService } from '../services/overview';
 
 export interface TenantStats {
@@ -21,7 +19,7 @@ export interface TenantStats {
 
 @Component({
   selector: 'app-overview',
-  imports: [FormsModule],
+  imports: [],
   templateUrl: './overview.html',
   styleUrl: './overview.css'
 })
@@ -29,30 +27,19 @@ export class Overview implements OnInit {
   private overviewService = inject(OverviewService);
   private cdr = inject(ChangeDetectorRef);
 
-  assignments: ChoreAssignment[] = [];
-  summary: TenantSummary[] = [];
   stats: TenantStats[] = [];
-  statusFilter = '';
   loading = true;
   error: string | null = null;
 
   ngOnInit(): void {
-    this.loadAssignments();
     this.loadStats();
-    this.overviewService.getSummary().subscribe({
-      next: (summary) => {
-        this.summary = summary;
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error(err)
-    });
   }
 
-  loadAssignments(): void {
-    this.loading = true;
-    this.overviewService.getAssignments(this.statusFilter || undefined).subscribe({
-      next: (assignments) => {
-        this.assignments = assignments;
+  // Henter ALLE opgaver (én API-kald) og regner statistikken ud pr. roomie
+  loadStats(): void {
+    this.overviewService.getAssignments().subscribe({
+      next: (all) => {
+        this.stats = this.buildStats(all);
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -65,20 +52,13 @@ export class Overview implements OnInit {
     });
   }
 
-  // Henter ALLE opgaver (uden filter), så statistikken altid er komplet
-  loadStats(): void {
-    this.overviewService.getAssignments(undefined).subscribe({
-      next: (all) => {
-        this.stats = this.buildStats(all);
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error(err)
-    });
-  }
-
   private buildStats(all: ChoreAssignment[]): TenantStats[] {
     const byTenant = new Map<string, ChoreAssignment[]>();
     for (const a of all) {
+      // Skip tasks whose roommate was deleted: the API returns "(ingen)" for them (left join)
+      if (a.tenantName === '(ingen)') {
+        continue;
+      }
       const list = byTenant.get(a.tenantName) ?? [];
       list.push(a);
       byTenant.set(a.tenantName, list);

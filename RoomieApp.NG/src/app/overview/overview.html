@@ -1,7 +1,11 @@
 <section>
   <h3>Roommate stats</h3>
 
-  @if (stats.length === 0) {
+  @if (loading) {
+    <p>Loading...</p>
+  } @else if (error) {
+    <p class="form-error">{{ error }}</p>
+  } @else if (stats.length === 0) {
     <p>No stats yet.</p>
   } @else {
     <div class="stats-grid">

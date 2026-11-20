@@ -171,3 +171,6 @@
 .status.ok { background: #dcfce7; color: #166534; }
 .status.wait { background: #fef3c7; color: #92400e; }
 .status.late { background: #fee2e2; color: #991b1b; }
+.form-error {
+  color: #b91c1c;
+}
