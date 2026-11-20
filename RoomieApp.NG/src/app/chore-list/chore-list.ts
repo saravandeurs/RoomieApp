@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { from, concatMap } from 'rxjs';
 import { ChoreCard } from '../chore-card/chore-card';
 import { Chore, ChoreFrequency } from '../models/chore';
@@ -62,13 +62,10 @@ export class ChoreList implements OnInit {
     this.showForm = true;
   }
 
-  addChore(): void {
-    if (!this.newChore.description || !this.newChore.roomName) {
-      this.formError = 'Please fill in all fields.';
-      return;
-    }
-    if (this.newChore.points < this.minPoints || this.newChore.points > this.maxPoints) {
-      this.formError = `Points must be between ${this.minPoints} and ${this.maxPoints}.`;
+  addChore(form: NgForm): void {
+    // The rules are in the template; here we only check the result
+    if (form.invalid) {
+      form.control.markAllAsTouched();
       return;
     }
     this.choreService.createChore(this.newChore).subscribe({

@@ -75,28 +75,39 @@
 }
 
 @if (showForm) {
-  <form class="add-form" (ngSubmit)="addSchedule()">
+  <!-- Template-driven validation (L7) -->
+  <form class="add-form" #scheduleForm="ngForm" (ngSubmit)="addSchedule(scheduleForm)">
     <label>Id
       <input name="scheduleId" [(ngModel)]="newSchedule.scheduleId" readonly />
     </label>
     <label>Roommate
-      <select name="tenantId" [(ngModel)]="newSchedule.tenantId">
+      <!-- required on a select: the null "Choose ..." option counts as empty -->
+      <select name="tenantId" [(ngModel)]="newSchedule.tenantId" #tenantId="ngModel" required>
         <option [ngValue]="null" disabled>Choose roommate</option>
         @for (t of tenants; track t.tenantId) {
           <option [ngValue]="t.tenantId">{{ t.name }}</option>
         }
       </select>
+      @if (tenantId.invalid && tenantId.touched) {
+        <small class="field-error">Choose a roommate.</small>
+      }
     </label>
     <label>Chore
-      <select name="choreId" [(ngModel)]="newSchedule.choreId">
+      <select name="choreId" [(ngModel)]="newSchedule.choreId" #choreId="ngModel" required>
         <option [ngValue]="null" disabled>Choose chore</option>
         @for (c of chores; track c.choreId) {
           <option [ngValue]="c.choreId">{{ c.description }} ({{ c.roomName }})</option>
         }
       </select>
+      @if (choreId.invalid && choreId.touched) {
+        <small class="field-error">Choose a chore.</small>
+      }
     </label>
     <label>Due date
-      <input name="dueDate" type="date" [(ngModel)]="newSchedule.dueDate" />
+      <input name="dueDate" type="date" [(ngModel)]="newSchedule.dueDate" #dueDate="ngModel" required />
+      @if (dueDate.invalid && dueDate.touched) {
+        <small class="field-error">Due date is required.</small>
+      }
     </label>
 
     @if (formError) {
@@ -104,7 +115,7 @@
     }
 
     <div class="form-actions">
-      <button class="btn" type="submit">Save</button>
+      <button class="btn" type="submit" [disabled]="scheduleForm.invalid">Save</button>
       <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>

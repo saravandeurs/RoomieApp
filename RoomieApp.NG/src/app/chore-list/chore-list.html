@@ -16,25 +16,40 @@
 }
 
 @if (showForm) {
-  <form class="add-form" (ngSubmit)="addChore()">
+  <!-- Template-driven validation (L7) -->
+  <form class="add-form" #choreForm="ngForm" (ngSubmit)="addChore(choreForm)">
     <label>Id
       <input name="choreId" [(ngModel)]="newChore.choreId" readonly />
     </label>
     <label>Description
-      <input name="description" [(ngModel)]="newChore.description" placeholder="e.g. Clean the bathroom" />
+      <input name="description" [(ngModel)]="newChore.description" #description="ngModel"
+             required minlength="3" maxlength="150" placeholder="e.g. Clean the bathroom" />
+      @if (description.invalid && description.touched) {
+        @if (description.errors?.['required']) { <small class="field-error">Description is required.</small> }
+        @if (description.errors?.['minlength']) { <small class="field-error">Description must be at least 3 characters.</small> }
+      }
     </label>
     <label>Room
-      <input name="roomName" [(ngModel)]="newChore.roomName" placeholder="e.g. Bathroom" />
+      <input name="roomName" [(ngModel)]="newChore.roomName" #roomName="ngModel"
+             required maxlength="150" placeholder="e.g. Bathroom" />
+      @if (roomName.invalid && roomName.touched) {
+        <small class="field-error">Room is required.</small>
+      }
     </label>
     <label>Frequency
-      <select name="frequency" [(ngModel)]="newChore.frequency">
+      <select name="frequency" [(ngModel)]="newChore.frequency" required>
         @for (f of frequencies; track f) {
           <option [ngValue]="f">{{ f }}</option>
         }
       </select>
     </label>
     <label>Points
-      <input name="points" type="number" [min]="minPoints" [max]="maxPoints" [(ngModel)]="newChore.points" />
+      <!-- Range validation: same 1-10 rule as the check constraint in the database -->
+      <input name="points" type="number" [(ngModel)]="newChore.points" #points="ngModel"
+             required [min]="minPoints" [max]="maxPoints" />
+      @if (points.invalid && points.touched) {
+        <small class="field-error">Points must be a number from {{ minPoints }} to {{ maxPoints }}.</small>
+      }
     </label>
 
     @if (formError) {
@@ -42,7 +57,7 @@
     }
 
     <div class="form-actions">
-      <button class="btn" type="submit">Save</button>
+      <button class="btn" type="submit" [disabled]="choreForm.invalid">Save</button>
       <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>

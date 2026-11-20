@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { from, concatMap } from 'rxjs';
 import { Schedule } from '../models/schedule';
 import { Tenant } from '../models/tenant';
@@ -136,9 +136,10 @@ export class ScheduleList implements OnInit {
     this.showForm = true;
   }
 
-  addSchedule(): void {
-    if (!this.newSchedule.tenantId || !this.newSchedule.choreId || !this.newSchedule.dueDate) {
-      this.formError = 'Please choose a roommate, a chore and a due date.';
+  addSchedule(form: NgForm): void {
+    // The rules are in the template; here we only check the result
+    if (form.invalid) {
+      form.control.markAllAsTouched();
       return;
     }
     this.scheduleService.createSchedule(this.newSchedule).subscribe({
