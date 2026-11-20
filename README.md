@@ -1,0 +1,90 @@
+# RoomieApp
+
+RoomieApp helps roommates share household chores fairly. You can register tenants and chores,
+give each chore a number of points (how heavy it is), assign chores on a schedule, and let the app
+generate next month's schedule so everyone ends up with roughly the same number of points.
+
+Exam project for **Designing & Developing**, CBS, autumn 2026.
+
+## Tech stack
+
+| Layer    | Technology |
+|----------|------------|
+| Frontend | Angular 22 (standalone components), TypeScript |
+| Backend  | ASP.NET Core Web API, .NET 8 |
+| Data     | PostgreSQL (hosted on Supabase), accessed with Npgsql through a repository pattern |
+| API docs | Swagger (Swashbuckle) |
+
+## Project structure
+
+```
+RoomieApp/
+├── RoomieApp.API/      Web API: controllers, Program.cs (CORS, Swagger, dependency injection)
+├── RoomieApp.Model/    Entities (Tenant, Chore, Schedule ...) and repositories with the SQL
+├── RoomieApp.NG/       Angular frontend: components, services, models
+├── database/
+│   └── roomiefun.sql   Creates the tables and inserts test data
+└── RoomieApp.sln
+```
+
+## Requirements
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- [Node.js](https://nodejs.org/) (LTS) and npm
+- A PostgreSQL database (we use a free [Supabase](https://supabase.com) project; a local PostgreSQL works too)
+
+## Getting started
+
+### 1. Create the database
+
+Run `database/roomiefun.sql` against your PostgreSQL database
+(Supabase: **SQL Editor → New query → paste → Run**; pgAdmin: **Query Tool → open file → Run**).
+
+The script drops and recreates the tables `tenant`, `chore` and `schedule` and inserts test data
+(5 tenants, 6 chores, 10 schedule entries).
+
+### 2. Set the connection string
+
+The connection string is **not** stored in the repository. It is kept in .NET User Secrets, so the
+database password never ends up on GitHub. From the `RoomieApp.API` folder, run:
+
+```bash
+cd RoomieApp.API
+dotnet user-secrets set "ConnectionStrings:RoomieDb" "Host=<host>;Port=5432;Database=<database>;Username=<user>;Password=<password>;SSL Mode=Require;Trust Server Certificate=true"
+```
+
+Replace the values in `<...>` with your own database details (in Supabase:
+**Connect → Session pooler**). Check that it was saved with `dotnet user-secrets list`.
+
+### 3. Install and run
+
+```bash
+cd RoomieApp.NG
+npm install
+npm run dev
+```
+
+`npm run dev` starts the API and the Angular app together:
+
+| What           | URL |
+|----------------|-----|
+| Angular app    | http://localhost:4200 |
+| Web API        | http://localhost:5100/api |
+| Swagger UI     | http://localhost:5100/swagger |
+
+To run them separately: `dotnet run --project RoomieApp.API` and, in another terminal,
+`cd RoomieApp.NG && ng serve`.
+
+Stop the app with **Ctrl + C**. If you get "address already in use", an old instance is still
+running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
+
+## API endpoints
+
+| Resource   | Endpoints |
+|------------|-----------|
+| `/api/tenant`   | `GET`, `GET {id}`, `POST`, `PUT`, `DELETE {id}` |
+| `/api/chore`    | `GET`, `GET {id}`, `POST`, `PUT`, `DELETE {id}` |
+| `/api/schedule` | `GET`, `GET {id}`, `GET tenant/{tenantId}`, `POST`, `PUT`, `PUT {id}/complete`, `DELETE {id}` |
+| `/api/overview` | `GET` (optional `?status=`), `GET summary` |
+
+All endpoints can be tried out in Swagger UI.
