@@ -5,10 +5,13 @@ import { ChoreCard } from '../chore-card/chore-card';
 import { Chore, ChoreFrequency } from '../models/chore';
 import { ChoreService } from '../services/chore';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-chore-list',
-  imports: [ChoreCard, FormsModule, MatButtonModule],
+  imports: [ChoreCard, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './chore-list.html',
   styleUrl: './chore-list.css'
 })

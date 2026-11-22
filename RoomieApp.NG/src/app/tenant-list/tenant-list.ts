@@ -4,10 +4,12 @@ import { TenantCard } from '../tenant-card/tenant-card';
 import { Tenant } from '../models/tenant';
 import { TenantService } from '../services/tenant';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-tenant-list',
-  imports: [TenantCard, FormsModule, MatButtonModule],
+  imports: [TenantCard, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   templateUrl: './tenant-list.html',
   styleUrl: './tenant-list.css'
 })

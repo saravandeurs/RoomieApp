@@ -16,10 +16,13 @@ interface PlannedTask {
   points: number;
 }
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-schedule-list',
-  imports: [FormsModule, ScheduleCalendar, MatButtonModule],
+  imports: [FormsModule, ScheduleCalendar, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './schedule-list.html',
   styleUrl: './schedule-list.css'
 })

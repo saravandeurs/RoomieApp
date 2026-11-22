@@ -76,45 +76,46 @@
 
 @if (showForm) {
   <!-- Template-driven validation (L7) -->
+  <!-- Angular Material form fields (L8) + template-driven validation (L7) -->
   <form class="add-form" #scheduleForm="ngForm" (ngSubmit)="addSchedule(scheduleForm)">
-    <label>Id
-      <input name="scheduleId" [(ngModel)]="newSchedule.scheduleId" readonly />
-    </label>
-    <label>Roommate
-      <!-- required on a select: the null "Choose ..." option counts as empty -->
-      <select name="tenantId" [(ngModel)]="newSchedule.tenantId" #tenantId="ngModel" required>
-        <option [ngValue]="null" disabled>Choose roommate</option>
+    <mat-form-field>
+      <mat-label>Id</mat-label>
+      <input matInput name="scheduleId" [(ngModel)]="newSchedule.scheduleId" readonly />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Roommate</mat-label>
+      <!-- required: nothing chosen (null) counts as empty -->
+      <mat-select name="tenantId" [(ngModel)]="newSchedule.tenantId" required>
         @for (t of tenants; track t.tenantId) {
-          <option [ngValue]="t.tenantId">{{ t.name }}</option>
+          <mat-option [value]="t.tenantId">{{ t.name }}</mat-option>
         }
-      </select>
-      @if (tenantId.invalid && tenantId.touched) {
-        <small class="field-error">Choose a roommate.</small>
-      }
-    </label>
-    <label>Chore
-      <select name="choreId" [(ngModel)]="newSchedule.choreId" #choreId="ngModel" required>
-        <option [ngValue]="null" disabled>Choose chore</option>
+      </mat-select>
+      <mat-error>Choose a roommate.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Chore</mat-label>
+      <mat-select name="choreId" [(ngModel)]="newSchedule.choreId" required>
         @for (c of chores; track c.choreId) {
-          <option [ngValue]="c.choreId">{{ c.description }} ({{ c.roomName }})</option>
+          <mat-option [value]="c.choreId">{{ c.description }} ({{ c.roomName }})</mat-option>
         }
-      </select>
-      @if (choreId.invalid && choreId.touched) {
-        <small class="field-error">Choose a chore.</small>
-      }
-    </label>
-    <label>Due date
-      <input name="dueDate" type="date" [(ngModel)]="newSchedule.dueDate" #dueDate="ngModel" required />
-      @if (dueDate.invalid && dueDate.touched) {
-        <small class="field-error">Due date is required.</small>
-      }
-    </label>
+      </mat-select>
+      <mat-error>Choose a chore.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Due date</mat-label>
+      <input matInput name="dueDate" type="date" [(ngModel)]="newSchedule.dueDate" required />
+      <mat-error>Due date is required.</mat-error>
+    </mat-form-field>
 
     @if (formError) {
       <p class="form-error">{{ formError }}</p>
     }
 
     <div class="form-actions">
+      <!-- Disable submit while the form is invalid (L7 best practice) -->
       <button matButton="filled" type="submit" [disabled]="scheduleForm.invalid">Save</button>
       <button matButton="outlined" type="button" (click)="showForm = false">Cancel</button>
     </div>

@@ -1,18 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
 
-/* ---------- Form validation (shared by all forms) ---------- */
-/* Angular adds ng-invalid / ng-touched classes to inputs automatically */
-input.ng-invalid.ng-touched,
-select.ng-invalid.ng-touched {
-  border-color: #dc2626;
-  background: #fef2f2;
-}
-
-.field-error {
-  color: #b91c1c;
-  font-size: 0.8rem;
-}
-
 /* Our own small buttons (points stepper, tabs ...). Material buttons handle disabled themselves. */
 button[disabled]:not(.mat-mdc-button-base) {
   opacity: 0.5;
