@@ -83,15 +83,19 @@ running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
 
 ## Running the tests
 
-**Backend (xUnit + Moq).** The repository is mocked, so the tests run without a database.
-From the root folder:
+**Backend (xUnit + Moq).** From the root folder:
 
 ```bash
 dotnet test
 ```
 
-They cover `ChoreController` (200 / 404 responses for get, create, update and delete) and the
-validation rules on `Chore` (points must be 1-10).
+- **Unit tests** cover `ChoreController` (200 / 404 responses for get, create, update and delete)
+  and the validation rules on `Chore` (points must be 1-10).
+- **Integration tests** (`ChoreApiIntegrationTests`) start the whole API in memory with
+  `WebApplicationFactory` and send real HTTP requests through to the database: reading chores,
+  404 for an unknown id, 400 for invalid points, and a create → read → delete round trip that
+  cleans up after itself. They need the connection string in User Secrets. To run only the unit
+  tests: `dotnet test --filter "Category!=Integration"`.
 
 **Frontend (Angular + Vitest).** From the `RoomieApp.NG` folder:
 
