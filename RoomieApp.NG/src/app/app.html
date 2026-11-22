@@ -1,14 +1,17 @@
-<header class="app-header">
-  <h1>{{ title }}</h1>
+<!-- Angular Material toolbar (L8): replaces our own header -->
+<mat-toolbar class="app-toolbar">
+  <mat-icon fontSet="material-symbols-outlined">cottage</mat-icon>
+  <span class="app-title">{{ title }}</span>
+  <span class="spacer"></span>
+
   <nav>
-    <ul>
-      <li><a routerLink="/overview" routerLinkActive="active">Overview</a></li>
-      <li><a routerLink="/schedule" routerLinkActive="active">Schedule</a></li>
-      <li><a routerLink="/tenants" routerLinkActive="active">Roommates</a></li>
-      <li><a routerLink="/chores" routerLinkActive="active">Chores</a></li>
-    </ul>
+    <!-- matButton turns a normal link into a Material button -->
+    <a matButton routerLink="/overview" routerLinkActive="active-link">Overview</a>
+    <a matButton routerLink="/schedule" routerLinkActive="active-link">Schedule</a>
+    <a matButton routerLink="/tenants" routerLinkActive="active-link">Roommates</a>
+    <a matButton routerLink="/chores" routerLinkActive="active-link">Chores</a>
   </nav>
-</header>
+</mat-toolbar>
 
 <main>
   <router-outlet />
