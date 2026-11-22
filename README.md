@@ -14,6 +14,8 @@ Exam project for **Designing & Developing**, CBS, autumn 2026.
 | Backend  | ASP.NET Core Web API, .NET 8 |
 | Data     | PostgreSQL (hosted on Supabase), accessed with Npgsql through a repository pattern |
 | API docs | Swagger (Swashbuckle) |
+| UI       | Angular Material (toolbar, buttons, form fields) |
+| Tests    | xUnit + Moq |
 
 ## Project structure
 
@@ -22,6 +24,7 @@ RoomieApp/
 ├── RoomieApp.API/      Web API: controllers, Program.cs (CORS, Swagger, dependency injection)
 ├── RoomieApp.Model/    Entities (Tenant, Chore, Schedule ...) and repositories with the SQL
 ├── RoomieApp.NG/       Angular frontend: components, services, models
+├── RoomieApp.Tests/    xUnit unit tests for the API (Moq mocks the repository)
 ├── database/
 │   └── roomiefun.sql   Creates the tables and inserts test data
 └── RoomieApp.sln
@@ -77,6 +80,18 @@ To run them separately: `dotnet run --project RoomieApp.API` and, in another ter
 
 Stop the app with **Ctrl + C**. If you get "address already in use", an old instance is still
 running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
+
+## Running the tests
+
+The backend has unit tests written with **xUnit** and **Moq**. The repository is mocked,
+so the tests run without a database. From the root folder:
+
+```bash
+dotnet test
+```
+
+They cover `ChoreController` (200 / 404 responses for get, create, update and delete) and the
+validation rules on `Chore` (points must be 1-10).
 
 ## API endpoints
 

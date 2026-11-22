@@ -9,7 +9,7 @@ public class ChoreRepository : BaseRepository
 {
     public ChoreRepository(IConfiguration configuration) : base(configuration) { }
 
-    public List<Chore> GetChores()
+    public virtual List<Chore> GetChores()
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -24,7 +24,7 @@ public class ChoreRepository : BaseRepository
         return chores;
     }
 
-    public Chore? GetChoreById(string id)
+    public virtual Chore? GetChoreById(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -35,7 +35,7 @@ public class ChoreRepository : BaseRepository
         return data.Read() ? ReadChore(data) : null;
     }
 
-    public bool InsertChore(Chore c)
+    public virtual bool InsertChore(Chore c)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -50,7 +50,7 @@ values (@id, @description, @roomname, @frequency, @points)";
         return InsertData(dbConn, cmd);
     }
 
-    public bool UpdateChore(Chore c)
+    public virtual bool UpdateChore(Chore c)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -69,7 +69,7 @@ where chore_id = @id";
         return UpdateData(dbConn, cmd);
     }
 
-    public bool DeleteChore(string id)
+    public virtual bool DeleteChore(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
