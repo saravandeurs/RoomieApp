@@ -15,7 +15,7 @@ Exam project for **Designing & Developing**, CBS, autumn 2026.
 | Data     | PostgreSQL (hosted on Supabase), accessed with Npgsql through a repository pattern |
 | API docs | Swagger (Swashbuckle) |
 | UI       | Angular Material (toolbar, buttons, form fields) |
-| Tests    | xUnit + Moq (backend), Vitest (frontend) |
+| Tests    | xUnit + Moq + WebApplicationFactory (backend), Vitest (frontend), Playwright (E2E) |
 
 ## Project structure
 
@@ -106,6 +106,16 @@ npx ng test --watch=false
 They cover `TenantService` (the HTTP requests, using `HttpTestingController`), the points
 stepper on the Chores page (always 1-10) and the "Generate next month" generator (frequencies
 are respected and points are shared fairly).
+
+**End-to-end (Playwright).** A real browser clicks through the whole app (Angular → API →
+database): navigation, form validation, adding and deleting a roommate, and generating next
+month's plan. Playwright starts the API and Angular itself if they are not already running.
+From the `RoomieApp.NG` folder (first time: `npx playwright install chromium`):
+
+```bash
+npm run e2e                     # headless
+npx playwright test --headed    # watch the browser click through the app
+```
 
 ## API endpoints
 
