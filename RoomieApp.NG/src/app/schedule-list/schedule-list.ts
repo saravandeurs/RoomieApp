@@ -15,10 +15,11 @@ interface PlannedTask {
   dueDate: string;
   points: number;
 }
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-schedule-list',
-  imports: [FormsModule, ScheduleCalendar],
+  imports: [FormsModule, ScheduleCalendar, MatButtonModule],
   templateUrl: './schedule-list.html',
   styleUrl: './schedule-list.css'
 })

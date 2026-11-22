@@ -2,7 +2,7 @@
 
 <div class="add-bar">
   @if (!showForm) {
-    <button class="btn" (click)="openForm()">+ Add roommate</button>
+    <button matButton="filled" (click)="openForm()">+ Add roommate</button>
   }
 </div>
 
@@ -42,8 +42,8 @@
 
     <div class="form-actions">
       <!-- Disable submit while the form is invalid (L7 best practice) -->
-      <button class="btn" type="submit" [disabled]="tenantForm.invalid">Save</button>
-      <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
+      <button matButton="filled" type="submit" [disabled]="tenantForm.invalid">Save</button>
+      <button matButton="outlined" type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>
 }
@@ -59,7 +59,7 @@
     @for (t of tenants; track t.tenantId) {
       <div class="card-wrapper">
         <app-tenant-card [tenant]="t" />
-        <button class="btn danger small" (click)="deleteTenant(t)">🗑 Delete</button>
+        <button matButton="outlined" class="danger small" (click)="deleteTenant(t)">🗑 Delete</button>
       </div>
     }
   </div>

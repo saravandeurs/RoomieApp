@@ -4,10 +4,11 @@ import { from, concatMap } from 'rxjs';
 import { ChoreCard } from '../chore-card/chore-card';
 import { Chore, ChoreFrequency } from '../models/chore';
 import { ChoreService } from '../services/chore';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-chore-list',
-  imports: [ChoreCard, FormsModule],
+  imports: [ChoreCard, FormsModule, MatButtonModule],
   templateUrl: './chore-list.html',
   styleUrl: './chore-list.css'
 })

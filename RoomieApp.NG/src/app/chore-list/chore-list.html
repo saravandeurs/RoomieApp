@@ -2,14 +2,14 @@
 
 <div class="add-bar">
   @if (!showForm) {
-    <button class="btn" (click)="openForm()">+ Add chore</button>
+    <button matButton="filled" (click)="openForm()">+ Add chore</button>
   }
 </div>
 
 @if (changedCount > 0) {
   <div class="unsaved-bar">
     <span>Unsaved point changes on {{ changedCount }} {{ changedCount === 1 ? 'chore' : 'chores' }}.</span>
-    <button class="btn small" (click)="saveAll()" [disabled]="savingAll">
+    <button matButton="filled" class="small" (click)="saveAll()" [disabled]="savingAll">
       {{ savingAll ? 'Saving...' : 'Save all' }}
     </button>
   </div>
@@ -57,8 +57,8 @@
     }
 
     <div class="form-actions">
-      <button class="btn" type="submit" [disabled]="choreForm.invalid">Save</button>
-      <button class="btn secondary" type="button" (click)="showForm = false">Cancel</button>
+      <button matButton="filled" type="submit" [disabled]="choreForm.invalid">Save</button>
+      <button matButton="outlined" type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>
 }
@@ -82,13 +82,13 @@
             <span class="points-value">{{ pointsOf(c) }}</span>
             <button class="step" (click)="changePoints(c, 1)" [disabled]="pointsOf(c) >= maxPoints" aria-label="More points">+</button>
           </div>
-          <button class="btn danger small" (click)="deleteChore(c)">🗑 Delete</button>
+          <button matButton="outlined" class="danger small" (click)="deleteChore(c)">🗑 Delete</button>
         </div>
 
         @if (isChanged(c)) {
           <div class="save-row">
             <span class="change-note">{{ c.points }} → {{ pointsOf(c) }} points</span>
-            <button class="btn small" (click)="savePoints(c)" [disabled]="savingIds[c.choreId]">
+            <button matButton="filled" class="small" (click)="savePoints(c)" [disabled]="savingIds[c.choreId]">
               {{ savingIds[c.choreId] ? 'Saving...' : 'Save' }}
             </button>
           </div>

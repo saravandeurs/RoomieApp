@@ -76,43 +76,6 @@ h2 {
   color: #fff;
 }
 
-.btn {
-  background: #4f46e5;
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.btn:hover {
-  background: #4338ca;
-}
-
-.btn.secondary {
-  background: #e5e7eb;
-  color: #111827;
-}
-
-.btn.small {
-  padding: 4px 10px;
-  font-size: 0.8rem;
-}
-
-.btn.accent {
-  background: #0f766e;
-}
-
-.btn.accent:hover {
-  background: #115e59;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .add-form {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -310,6 +273,3 @@ h2 {
   color: #991b1b;
 }
 
-.card .btn.small {
-  align-self: flex-start;
-}
