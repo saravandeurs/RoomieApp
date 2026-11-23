@@ -1,7 +1,8 @@
 <h2>Chores</h2>
 
 <div class="add-bar">
-  @if (!showForm) {
+  <!-- Only after the list has loaded: the next id (C00x) is calculated from it -->
+  @if (!showForm && !loading) {
     <button mat-raised-button color="primary" (click)="openForm()">+ Add chore</button>
   }
 </div>

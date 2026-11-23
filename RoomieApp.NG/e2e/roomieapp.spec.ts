@@ -8,7 +8,7 @@ async function login(page: Page) {
   await page.goto('/login');
   await page.getByPlaceholder('Username').fill('admin');
   await page.getByPlaceholder('Password').fill('admin123');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.locator('form').getByRole('button', { name: 'Login' }).click();
   await page.waitForURL('**/overview');
 }
 
@@ -23,7 +23,7 @@ test('a wrong password shows "Login failed"', async ({ page }) => {
   await page.goto('/login');
   await page.getByPlaceholder('Username').fill('admin');
   await page.getByPlaceholder('Password').fill('wrong');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.locator('form').getByRole('button', { name: 'Login' }).click();
 
   await expect(page.getByText('Login failed')).toBeVisible();
 });

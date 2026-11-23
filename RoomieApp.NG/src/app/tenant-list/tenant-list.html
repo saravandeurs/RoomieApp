@@ -1,7 +1,8 @@
 <h2>Roommates</h2>
 
 <div class="add-bar">
-  @if (!showForm) {
+  <!-- Only after the list has loaded: the next id (T00x) is calculated from it -->
+  @if (!showForm && !loading) {
     <button mat-raised-button color="primary" (click)="openForm()">+ Add roommate</button>
   }
 </div>

@@ -12,7 +12,8 @@
 </div>
 
 <div class="add-bar">
-  @if (!showForm && !showGenerator) {
+  <!-- Only after the list has loaded: the next id (S00x) is calculated from it -->
+  @if (!showForm && !showGenerator && !loading) {
     <button mat-raised-button color="primary" (click)="openForm()">+ Assign chore</button>
     <button mat-raised-button (click)="openGenerator()">⚡ Generate next month</button>
   }
