@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using RoomieApp.Model.Entities;
@@ -19,9 +20,47 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
         _client = factory.CreateClient();
     }
 
+    // The API is protected with [Authorize] (Lecture 10), so the tests log in first,
+    // like the Angular app does, and send the JWT token in the Authorization header.
+    private async Task LoginAsAdminAsync()
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/login", new { username = "admin", password = "admin123" });
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.Token);
+    }
+
+    private record LoginResponse(string Token, string Username, string Role);
+
+    // ---------- Security (Lecture 10) ----------
+
+    [Fact]
+    public async Task GetChores_ReturnsUnauthorized_WithoutToken()
+    {
+        // Act: no login first
+        var response = await _client.GetAsync("/api/chore");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_ReturnsUnauthorized_WithWrongPassword()
+    {
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/auth/login", new { username = "admin", password = "wrong" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // ---------- Chores ----------
+
     [Fact]
     public async Task GetChores_ReturnsOk_WithChoresFromDatabase()
     {
+        await LoginAsAdminAsync();
+
         // Act
         var response = await _client.GetAsync("/api/chore");
 
@@ -35,6 +74,8 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
     [Fact]
     public async Task GetChore_ReturnsNotFound_ForUnknownId()
     {
+        await LoginAsAdminAsync();
+
         // Act
         var response = await _client.GetAsync("/api/chore/DOES-NOT-EXIST");
 
@@ -45,6 +86,8 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
     [Fact]
     public async Task PostChore_ReturnsBadRequest_WhenPointsAreOutOfRange()
     {
+        await LoginAsAdminAsync();
+
         // Same test as we did by hand in Swagger: [ApiController] + the data annotations
         // reject it with 400 before the controller (and the database) is ever reached.
         // Arrange
@@ -60,6 +103,8 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
     [Fact]
     public async Task Chore_CanBeCreated_Read_AndDeleted()
     {
+        await LoginAsAdminAsync();
+
         // A full round trip through the real database. It cleans up after itself.
         // Arrange
         var chore = new Chore { ChoreId = "C999", Description = "Integration test chore", RoomName = "Test room", Frequency = "Weekly", Points = 3 };

@@ -1,4 +1,7 @@
 using RoomieApp.Model.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,24 @@ builder.Services.AddScoped<TenantRepository>();
 builder.Services.AddScoped<ChoreRepository>();
 builder.Services.AddScoped<ScheduleRepository>();
 builder.Services.AddScoped<OverviewRepository>();
+
+// JWT authentication (Lecture 10, slide 15)
+var key = builder.Configuration["Jwt:Key"];
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key!))
+    };
+});
+
+builder.Services.AddScoped<AuthRepository, AuthRepository>();
 
 // Allow the Angular dev server (localhost:4200) to call this API
 builder.Services.AddCors(options =>
@@ -35,9 +56,19 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAngularDev");
 
+// 1. Authentication (validates JWT)
+app.UseAuthentication();
+
+// 2. Authorization (checks [Authorize] attributes)
 app.UseAuthorization();
 
+// 3. Controllers should run AFTER auth
 app.MapControllers();
+
+// Fallback support (Lecture 10, slide 32)
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapFallbackToFile("index.html");
 
 app.Run();
 

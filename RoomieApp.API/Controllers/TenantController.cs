@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Npgsql;
 using RoomieApp.Model.Entities;
 using RoomieApp.Model.Repositories;
@@ -7,6 +8,7 @@ namespace RoomieApp.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize(Roles = "admin")]
 public class TenantController : ControllerBase
 {
     private readonly TenantRepository _repository;

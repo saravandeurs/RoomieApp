@@ -1,31 +1,26 @@
 /* Material toolbar in our own navy colour.
-   Material 3 is styled with CSS variables ("tokens"), so we override those instead of the internals. */
+   Material 3 is styled with CSS variables ("tokens"), so we set those. */
 .app-toolbar {
   --mat-toolbar-container-background-color: #0d1b2a;
   --mat-toolbar-container-text-color: white;
+  --mat-button-text-label-text-color: #cfe8ff;
   gap: 8px;
 }
 
 .app-title {
   font-size: 1.4rem;
   font-weight: 500;
-}
-
-/* Pushes the navigation to the right side of the toolbar */
-.spacer {
-  flex: 1 1 auto;
-}
-
-.app-toolbar nav {
-  --mat-button-text-label-text-color: #cfe8ff;
-  display: flex;
-  gap: 4px;
+  margin-right: 16px;
 }
 
 /* The page we are on */
-.app-toolbar nav a.active-link {
+.app-toolbar a.active-link {
   --mat-button-text-label-text-color: white;
   background: rgba(255, 255, 255, 0.12);
+}
+
+.spacer {
+  flex: 1 1 auto;
 }
 
 main {

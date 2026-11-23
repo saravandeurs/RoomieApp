@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using RoomieApp.Model.Entities;
 using RoomieApp.Model.Repositories;
 
@@ -6,6 +7,7 @@ namespace RoomieApp.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class OverviewController : ControllerBase
 {
     private readonly OverviewRepository _repository;

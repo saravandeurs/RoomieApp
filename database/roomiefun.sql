@@ -2,6 +2,7 @@
 -- Run this whole file to create a fresh database with test data.
 -- It can be re-run: the drop statements remove the old tables first.
 
+drop table if exists users;
 drop table if exists schedule;
 drop table if exists chore;
 drop table if exists tenant;
@@ -68,3 +69,17 @@ insert into schedule (schedule_ID, tenant_ID, chore_ID, dueDate, status) values
 ('S008', 'T004', 'C006', '2025-12-01', 'Pending'),
 ('S009', 'T005', 'C003', '2025-09-16', 'Pending'),
 ('S010', 'T005', 'C004', '2025-09-09', 'Completed');
+
+-- Users for login (Lecture 10, slide 10)
+-- pgcrypto gives us crypt() and gen_salt(), so passwords are stored hashed, never in plain text
+create extension if not exists pgcrypto;
+
+create table users (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    passwordhash TEXT NOT NULL,
+    role TEXT NOT NULL
+);
+
+insert into users (username, passwordhash, role) values
+('admin', crypt('admin123', gen_salt('bf')), 'admin');
