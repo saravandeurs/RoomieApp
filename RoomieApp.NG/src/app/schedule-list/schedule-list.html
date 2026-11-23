@@ -15,7 +15,7 @@
   <!-- Only after the list has loaded: the next id (S00x) is calculated from it -->
   @if (!showForm && !showGenerator && !loading) {
     <button mat-raised-button color="primary" (click)="openForm()">+ Assign chore</button>
-    <button mat-raised-button (click)="openGenerator()">⚡ Generate next month</button>
+    <button mat-raised-button (click)="openGenerator()">Generate next month</button>
   }
   <div class="view-toggle">
     <button [class.active]="viewMode === 'cards'" (click)="viewMode = 'cards'">▦ Cards</button>
@@ -36,7 +36,7 @@
 
     @if (existingNextMonth > 0) {
       <p class="warning">
-        ⚠️ There are already {{ existingNextMonth }} chores in {{ nextMonthLabel }}. Saving will add more.
+        There are already {{ existingNextMonth }} chores in {{ nextMonthLabel }}. Saving will add more.
       </p>
     }
 
@@ -69,7 +69,7 @@
       <button mat-raised-button color="primary" (click)="saveGenerated()" [disabled]="saving || preview.length === 0">
         {{ saving ? 'Saving...' : 'Save plan' }}
       </button>
-      <button mat-button (click)="generate()" [disabled]="saving">🔀 Generate again</button>
+      <button mat-button (click)="generate()" [disabled]="saving">Generate again</button>
       <button mat-button (click)="showGenerator = false" [disabled]="saving">Cancel</button>
     </div>
   </div>

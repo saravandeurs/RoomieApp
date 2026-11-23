@@ -14,8 +14,8 @@
           <div class="stat-header">
             <h4>{{ s.name }}</h4>
             <div class="badges">
-              @if (s.isTop) { <span class="badge top">🏆 Top performer</span> }
-              @if (s.needsAttention) { <span class="badge warn">⚠️ Needs attention</span> }
+              @if (s.isTop) { <span class="badge top">Top performer</span> }
+              @if (s.needsAttention) { <span class="badge warn">Needs attention</span> }
             </div>
           </div>
 
@@ -42,7 +42,7 @@
               @if (s.nextChore) {
                 {{ s.nextChore.choreDescription }} · {{ s.nextChore.dueDate }}
               } @else {
-                All done 🎉
+                All done
               }
             </li>
             <li><span>Favourite room</span>{{ s.favoriteRoom ?? '-' }}</li>
