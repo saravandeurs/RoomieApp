@@ -5,20 +5,3 @@ button[disabled]:not(.mat-mdc-button-base) {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* ---------- Material buttons: our two extra variants ---------- */
-/* Like the toolbar, we adjust Material through its CSS variables (tokens) */
-
-/* class="small": a more compact button, e.g. on cards */
-.mat-mdc-button-base.small {
-  --mat-button-filled-container-height: 32px;
-  --mat-button-outlined-container-height: 32px;
-  font-size: 0.8rem;
-  align-self: flex-start;
-}
-
-/* class="danger": red outlined button for Delete */
-.mat-mdc-button-base.danger {
-  --mat-button-outlined-label-text-color: #b91c1c;
-  --mat-button-outlined-outline-color: #fca5a5;
-}

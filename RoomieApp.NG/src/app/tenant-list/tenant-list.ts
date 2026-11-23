@@ -4,18 +4,21 @@ import { TenantCard } from '../tenant-card/tenant-card';
 import { Tenant } from '../models/tenant';
 import { TenantService } from '../services/tenant';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { NotificationService } from '../services/notification-service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-tenant-list',
-  imports: [TenantCard, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [TenantCard, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule],
   templateUrl: './tenant-list.html',
   styleUrl: './tenant-list.css'
 })
 export class TenantList implements OnInit {
   private tenantService = inject(TenantService);
   private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   tenants: Tenant[] = [];
   loading = true;
@@ -61,6 +64,7 @@ export class TenantList implements OnInit {
     }
     this.tenantService.createTenant(this.newTenant).subscribe({
       next: () => {
+        this.notification.showSuccess('Roommate added successfully!');
         this.showForm = false;
         this.load();
       },
@@ -78,9 +82,12 @@ export class TenantList implements OnInit {
       return;
     }
     this.tenantService.deleteTenant(tenant.tenantId).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.notification.showSuccess(`${tenant.name} was deleted`);
+        this.load();
+      },
       error: (err) => {
-        alert(`Could not delete ${tenant.name}. Please try again.`);
+        this.notification.showError(`Could not delete ${tenant.name}`);
         console.error(err);
       }
     });

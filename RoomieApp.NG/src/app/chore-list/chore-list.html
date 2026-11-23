@@ -2,14 +2,14 @@
 
 <div class="add-bar">
   @if (!showForm) {
-    <button matButton="filled" (click)="openForm()">+ Add chore</button>
+    <button mat-raised-button color="primary" (click)="openForm()">+ Add chore</button>
   }
 </div>
 
 @if (changedCount > 0) {
   <div class="unsaved-bar">
     <span>Unsaved point changes on {{ changedCount }} {{ changedCount === 1 ? 'chore' : 'chores' }}.</span>
-    <button matButton="filled" class="small" (click)="saveAll()" [disabled]="savingAll">
+    <button mat-raised-button color="primary" (click)="saveAll()" [disabled]="savingAll">
       {{ savingAll ? 'Saving...' : 'Save all' }}
     </button>
   </div>
@@ -65,8 +65,8 @@
 
     <div class="form-actions">
       <!-- Disable submit while the form is invalid (L7 best practice) -->
-      <button matButton="filled" type="submit" [disabled]="choreForm.invalid">Save</button>
-      <button matButton="outlined" type="button" (click)="showForm = false">Cancel</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="choreForm.invalid">Save</button>
+      <button mat-button type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>
 }
@@ -90,13 +90,13 @@
             <span class="points-value">{{ pointsOf(c) }}</span>
             <button class="step" (click)="changePoints(c, 1)" [disabled]="pointsOf(c) >= maxPoints" aria-label="More points">+</button>
           </div>
-          <button matButton="outlined" class="danger small" (click)="deleteChore(c)">🗑 Delete</button>
+          <button mat-button color="warn" (click)="deleteChore(c)"><mat-icon>delete</mat-icon> Delete</button>
         </div>
 
         @if (isChanged(c)) {
           <div class="save-row">
             <span class="change-note">{{ c.points }} → {{ pointsOf(c) }} points</span>
-            <button matButton="filled" class="small" (click)="savePoints(c)" [disabled]="savingIds[c.choreId]">
+            <button mat-raised-button color="primary" (click)="savePoints(c)" [disabled]="savingIds[c.choreId]">
               {{ savingIds[c.choreId] ? 'Saving...' : 'Save' }}
             </button>
           </div>

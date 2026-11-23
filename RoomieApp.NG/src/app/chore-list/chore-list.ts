@@ -5,19 +5,22 @@ import { ChoreCard } from '../chore-card/chore-card';
 import { Chore, ChoreFrequency } from '../models/chore';
 import { ChoreService } from '../services/chore';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { NotificationService } from '../services/notification-service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-chore-list',
-  imports: [ChoreCard, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [ChoreCard, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './chore-list.html',
   styleUrl: './chore-list.css'
 })
 export class ChoreList implements OnInit {
   private choreService = inject(ChoreService);
   private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   chores: Chore[] = [];
   loading = true;
@@ -74,6 +77,7 @@ export class ChoreList implements OnInit {
     }
     this.choreService.createChore(this.newChore).subscribe({
       next: () => {
+        this.notification.showSuccess('Chore added successfully!');
         this.showForm = false;
         this.load();
       },
@@ -126,12 +130,13 @@ export class ChoreList implements OnInit {
         chore.points = newPoints;
         delete this.editedPoints[chore.choreId];
         delete this.savingIds[chore.choreId];
+        this.notification.showSuccess('Points saved');
         this.cdr.detectChanges();
       },
       error: (err) => {
         delete this.savingIds[chore.choreId];
         this.cdr.detectChanges();
-        alert(`Could not save the points for "${chore.description}".`);
+        this.notification.showError(`Could not save the points for "${chore.description}"`);
         console.error(err);
       }
     });
@@ -149,12 +154,13 @@ export class ChoreList implements OnInit {
     ).subscribe({
       error: (err) => {
         this.savingAll = false;
-        alert('Something went wrong while saving. Some changes may not have been saved.');
+        this.notification.showError('Something went wrong. Some points may not have been saved.');
         console.error(err);
         this.load();
       },
       complete: () => {
         this.savingAll = false;
+        this.notification.showSuccess('All points saved');
         this.load();
       }
     });
@@ -168,9 +174,12 @@ export class ChoreList implements OnInit {
       return;
     }
     this.choreService.deleteChore(chore.choreId).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.notification.showSuccess(`"${chore.description}" was deleted`);
+        this.load();
+      },
       error: (err) => {
-        alert(`Could not delete "${chore.description}". Please try again.`);
+        this.notification.showError(`Could not delete "${chore.description}"`);
         console.error(err);
       }
     });

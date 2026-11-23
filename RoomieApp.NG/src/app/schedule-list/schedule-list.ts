@@ -16,13 +16,15 @@ interface PlannedTask {
   points: number;
 }
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { NotificationService } from '../services/notification-service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-schedule-list',
-  imports: [FormsModule, ScheduleCalendar, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, ScheduleCalendar, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './schedule-list.html',
   styleUrl: './schedule-list.css'
 })
@@ -31,6 +33,7 @@ export class ScheduleList implements OnInit {
   private tenantService = inject(TenantService);
   private choreService = inject(ChoreService);
   private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   schedules: Schedule[] = [];
   tenants: Tenant[] = [];
@@ -124,8 +127,14 @@ export class ScheduleList implements OnInit {
 
   complete(schedule: Schedule): void {
     this.scheduleService.markAsCompleted(schedule.scheduleId).subscribe({
-      next: () => this.load(),
-      error: (err) => console.error(err)
+      next: () => {
+        this.notification.showSuccess('Marked as complete');
+        this.load();
+      },
+      error: (err) => {
+        this.notification.showError('Could not mark the chore as complete');
+        console.error(err);
+      }
     });
   }
 
@@ -148,6 +157,7 @@ export class ScheduleList implements OnInit {
     }
     this.scheduleService.createSchedule(this.newSchedule).subscribe({
       next: () => {
+        this.notification.showSuccess('Chore assigned successfully!');
         this.showForm = false;
         this.load();
       },
@@ -269,6 +279,7 @@ export class ScheduleList implements OnInit {
       },
       complete: () => {
         this.saving = false;
+        this.notification.showSuccess(`Plan for ${this.nextMonthLabel} saved`);
         this.showGenerator = false;
         this.preview = [];
         this.load();

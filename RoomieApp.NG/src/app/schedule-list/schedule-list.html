@@ -13,8 +13,8 @@
 
 <div class="add-bar">
   @if (!showForm && !showGenerator) {
-    <button matButton="filled" (click)="openForm()">+ Assign chore</button>
-    <button matButton="tonal" (click)="openGenerator()">⚡ Generate next month</button>
+    <button mat-raised-button color="primary" (click)="openForm()">+ Assign chore</button>
+    <button mat-raised-button (click)="openGenerator()">⚡ Generate next month</button>
   }
   <div class="view-toggle">
     <button [class.active]="viewMode === 'cards'" (click)="viewMode = 'cards'">▦ Cards</button>
@@ -65,11 +65,11 @@
     </div>
 
     <div class="form-actions">
-      <button matButton="filled" (click)="saveGenerated()" [disabled]="saving || preview.length === 0">
+      <button mat-raised-button color="primary" (click)="saveGenerated()" [disabled]="saving || preview.length === 0">
         {{ saving ? 'Saving...' : 'Save plan' }}
       </button>
-      <button matButton="outlined" (click)="generate()" [disabled]="saving">🔀 Generate again</button>
-      <button matButton="outlined" (click)="showGenerator = false" [disabled]="saving">Cancel</button>
+      <button mat-button (click)="generate()" [disabled]="saving">🔀 Generate again</button>
+      <button mat-button (click)="showGenerator = false" [disabled]="saving">Cancel</button>
     </div>
   </div>
 }
@@ -116,8 +116,8 @@
 
     <div class="form-actions">
       <!-- Disable submit while the form is invalid (L7 best practice) -->
-      <button matButton="filled" type="submit" [disabled]="scheduleForm.invalid">Save</button>
-      <button matButton="outlined" type="button" (click)="showForm = false">Cancel</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="scheduleForm.invalid">Save</button>
+      <button mat-button type="button" (click)="showForm = false">Cancel</button>
     </div>
   </form>
 }
@@ -156,7 +156,7 @@
         </ul>
 
         @if (schedule.status !== 'Completed') {
-          <button matButton="filled" class="small" (click)="complete(schedule)">✓ Mark complete</button>
+          <button mat-raised-button color="primary" (click)="complete(schedule)">✓ Mark complete</button>
         }
       </div>
     }
