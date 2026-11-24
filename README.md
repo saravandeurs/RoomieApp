@@ -91,7 +91,7 @@ running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
 
 ## Running the tests
 
-In total there are **36 tests**: 15 backend, 15 frontend and 6 end-to-end.
+In total there are **37 tests**: 15 backend, 16 frontend and 6 end-to-end.
 
 **Backend (xUnit + Moq).** From the root folder:
 
@@ -116,7 +116,7 @@ npx ng test --watch=false
 
 They cover `TenantService` (the HTTP requests, using `HttpTestingController`), the points
 stepper on the Chores page (always 1-5) and the "Generate next month" generator (frequencies
-are respected and points are shared fairly).
+are respected, points are shared fairly and households are never mixed).
 
 **End-to-end (Playwright).** A real browser clicks through the whole app (Angular → API →
 database): redirect to login, a wrong password, navigation and logout, form validation, adding and
