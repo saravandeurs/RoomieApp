@@ -62,12 +62,36 @@
 } @else if (tenants.length === 0) {
   <p>No roommates yet.</p>
 } @else {
+  <!-- Search and sort (L10) -->
+  <div class="toolbar-row">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search roommates</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFiltersAndSort()"
+             placeholder="Search by name or email">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="sort-field">
+      <mat-label>Sort by</mat-label>
+      <mat-select [(ngModel)]="sortBy" (ngModelChange)="applyFiltersAndSort()">
+        <mat-option value="name">Name</mat-option>
+        <mat-option value="email">Email</mat-option>
+        <mat-option value="moveInDate">Move-in date</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-icon-button (click)="toggleSortDirection()" aria-label="Change sort direction">
+      <mat-icon>{{ sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+    </button>
+  </div>
+
+  @if (filteredTenants.length === 0) {
+    <p>No roommates found</p>
+  } @else {
+    <p class="count">Showing {{ filteredTenants.length }} of {{ tenants.length }} roommates</p>
+  }
+
   <div class="card-grid">
-    @for (t of tenants; track t.tenantId) {
-      <div class="card-wrapper">
-        <app-tenant-card [tenant]="t" />
-        <button mat-button color="warn" (click)="deleteTenant(t)"><mat-icon>delete</mat-icon> Delete</button>
-      </div>
+    @for (t of filteredTenants; track t.tenantId) {
+      <app-tenant-card [tenant]="t" (deleted)="onTenantDeleted($event)"></app-tenant-card>
     }
   </div>
 }

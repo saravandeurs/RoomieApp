@@ -21,6 +21,10 @@ export class ChoreList implements OnInit {
   constructor(private choreService: ChoreService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   chores: Chore[] = [];
+  filteredChores: Chore[] = [];
+  searchTerm: string = '';
+  sortBy: string = 'description';
+  sortDirection: 'asc' | 'desc' = 'asc';
   loading = true;
   error: string | null = null;
 
@@ -45,6 +49,7 @@ export class ChoreList implements OnInit {
     this.choreService.getChores().subscribe({
       next: (chores) => {
         this.chores = chores;
+        this.applyFiltersAndSort();
         this.editedPoints = {};
         this.loading = false;
         this.cdr.markForCheck();
@@ -164,23 +169,41 @@ export class ChoreList implements OnInit {
     });
   }
 
-  // ---------- Delete ----------
+  // ---------- Search and sort (L10) ----------
 
-  deleteChore(chore: Chore): void {
-    // The database uses 'on delete set null', so its tasks stay in the schedule as 'Deleted chore'
-    if (!confirm(`Delete "${chore.description}"? Tasks for this chore stay in the schedule, shown as "Deleted chore". This cannot be undone.`)) {
-      return;
-    }
-    this.choreService.deleteChore(chore.choreId).subscribe({
-      next: () => {
-        this.notification.showSuccess(`"${chore.description}" was deleted`);
-        this.load();
-      },
-      error: (err) => {
-        this.notification.showError(`Could not delete "${chore.description}"`);
-        console.error(err);
+  applyFiltersAndSort(): void {
+    const term = this.searchTerm.toLowerCase();
+    const result = this.chores.filter(chore =>
+      chore.description.toLowerCase().includes(term) ||
+      chore.roomName.toLowerCase().includes(term)
+    );
+    result.sort((a, b) => {
+      let aVal: any = a[this.sortBy as keyof Chore];
+      let bVal: any = b[this.sortBy as keyof Chore];
+
+      if (typeof aVal === 'string') {
+        aVal = aVal.toLowerCase();
+        bVal = bVal.toLowerCase();
       }
+
+      if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
+      if (aVal > bVal) return this.sortDirection === 'asc' ? 1 : -1;
+      return 0;
     });
+    this.filteredChores = result;
+  }
+
+  toggleSortDirection(): void {
+    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    this.applyFiltersAndSort();
+  }
+
+  // Called by the card's @Output when a chore has been deleted
+  onChoreDeleted(deletedId: string): void {
+    this.chores = this.chores.filter(chore => chore.choreId !== deletedId);
+    delete this.editedPoints[deletedId];
+    this.applyFiltersAndSort();
+    this.cdr.markForCheck();
   }
 
   private nextId(): string {

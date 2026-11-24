@@ -79,19 +79,44 @@
 } @else if (chores.length === 0) {
   <p>No chores yet.</p>
 } @else {
-  <div class="card-grid">
-    @for (c of chores; track c.choreId) {
-      <div class="card-wrapper" [class.changed]="isChanged(c)">
-        <app-chore-card [chore]="c" />
+  <!-- Search and sort (L10) -->
+  <div class="toolbar-row">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search chores</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFiltersAndSort()"
+             placeholder="Search by description or room">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="sort-field">
+      <mat-label>Sort by</mat-label>
+      <mat-select [(ngModel)]="sortBy" (ngModelChange)="applyFiltersAndSort()">
+        <mat-option value="description">Description</mat-option>
+        <mat-option value="roomName">Room</mat-option>
+        <mat-option value="frequency">Frequency</mat-option>
+        <mat-option value="points">Points</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-icon-button (click)="toggleSortDirection()" aria-label="Change sort direction">
+      <mat-icon>{{ sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+    </button>
+  </div>
 
-        <div class="card-actions">
-          <div class="points-control">
-            <span class="points-label">Points</span>
-            <button class="step" (click)="changePoints(c, -1)" [disabled]="pointsOf(c) <= minPoints" aria-label="Fewer points">−</button>
-            <span class="points-value">{{ pointsOf(c) }}</span>
-            <button class="step" (click)="changePoints(c, 1)" [disabled]="pointsOf(c) >= maxPoints" aria-label="More points">+</button>
-          </div>
-          <button mat-button color="warn" (click)="deleteChore(c)"><mat-icon>delete</mat-icon> Delete</button>
+  @if (filteredChores.length === 0) {
+    <p>No chores found</p>
+  } @else {
+    <p class="count">Showing {{ filteredChores.length }} of {{ chores.length }} chores</p>
+  }
+
+  <div class="card-grid">
+    @for (c of filteredChores; track c.choreId) {
+      <div class="card-wrapper" [class.changed]="isChanged(c)">
+        <app-chore-card [chore]="c" (deleted)="onChoreDeleted($event)"></app-chore-card>
+
+        <div class="points-control">
+          <span class="points-label">Change points</span>
+          <button class="step" (click)="changePoints(c, -1)" [disabled]="pointsOf(c) <= minPoints" aria-label="Fewer points">−</button>
+          <span class="points-value">{{ pointsOf(c) }}</span>
+          <button class="step" (click)="changePoints(c, 1)" [disabled]="pointsOf(c) >= maxPoints" aria-label="More points">+</button>
         </div>
 
         @if (isChanged(c)) {

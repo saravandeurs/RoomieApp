@@ -50,7 +50,7 @@ h2 {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
 }
 
@@ -64,13 +64,6 @@ h2 {
 .card-wrapper.changed {
   outline: 2px solid #fcd34d;
   outline-offset: 4px;
-}
-
-.card-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
 }
 
 .points-control {
@@ -122,4 +115,25 @@ h2 {
 .change-note {
   font-size: 0.8rem;
   color: #92400e;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-field {
+  width: 100%;
+  max-width: 400px;
+}
+
+.sort-field {
+  width: 170px;
+}
+
+.count {
+  color: #6b7280;
+  margin: 0 0 12px;
 }

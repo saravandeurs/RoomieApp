@@ -72,7 +72,7 @@ test('a user can add a roommate and delete them again', async ({ page }) => {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   // The new roommate appears in the list (saved in the database and loaded again)
-  const card = page.locator('.card-wrapper', { hasText: name });
+  const card = page.locator('app-tenant-card', { hasText: name });
   await expect(card).toBeVisible();
 
   // Clean up: delete them again (accept the "Are you sure?" dialog)

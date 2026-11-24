@@ -8,10 +8,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { NotificationService } from '../services/notification-service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-tenant-list',
-  imports: [TenantCard, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule],
+  imports: [TenantCard, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './tenant-list.html',
   styleUrl: './tenant-list.css'
 })
@@ -19,6 +20,10 @@ export class TenantList implements OnInit {
   constructor(private tenantService: TenantService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   tenants: Tenant[] = [];
+  filteredTenants: Tenant[] = [];
+  searchTerm: string = '';
+  sortBy: string = 'name';
+  sortDirection: 'asc' | 'desc' = 'asc';
   loading = true;
   error: string | null = null;
 
@@ -34,6 +39,7 @@ export class TenantList implements OnInit {
     this.tenantService.getTenants().subscribe({
       next: (tenants) => {
         this.tenants = tenants;
+        this.applyFiltersAndSort();
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -74,21 +80,40 @@ export class TenantList implements OnInit {
     });
   }
 
-  deleteTenant(tenant: Tenant): void {
-    // The database uses 'on delete set null', so their tasks stay in the schedule as 'Unassigned'
-    if (!confirm(`Delete ${tenant.name}? Their chores in the schedule will be kept as "Unassigned". This cannot be undone.`)) {
-      return;
-    }
-    this.tenantService.deleteTenant(tenant.tenantId).subscribe({
-      next: () => {
-        this.notification.showSuccess(`${tenant.name} was deleted`);
-        this.load();
-      },
-      error: (err) => {
-        this.notification.showError(`Could not delete ${tenant.name}`);
-        console.error(err);
+  // ---------- Search and sort (L10) ----------
+
+  applyFiltersAndSort(): void {
+    const term = this.searchTerm.toLowerCase();
+    const result = this.tenants.filter(tenant =>
+      tenant.name.toLowerCase().includes(term) ||
+      tenant.email.toLowerCase().includes(term)
+    );
+    result.sort((a, b) => {
+      let aVal: any = a[this.sortBy as keyof Tenant];
+      let bVal: any = b[this.sortBy as keyof Tenant];
+
+      if (typeof aVal === 'string') {
+        aVal = aVal.toLowerCase();
+        bVal = bVal.toLowerCase();
       }
+
+      if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
+      if (aVal > bVal) return this.sortDirection === 'asc' ? 1 : -1;
+      return 0;
     });
+    this.filteredTenants = result;
+  }
+
+  toggleSortDirection(): void {
+    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    this.applyFiltersAndSort();
+  }
+
+  // Called by the card's @Output when a roommate has been deleted
+  onTenantDeleted(deletedId: string): void {
+    this.tenants = this.tenants.filter(tenant => tenant.tenantId !== deletedId);
+    this.applyFiltersAndSort();
+    this.cdr.markForCheck();
   }
 
   private nextId(): string {

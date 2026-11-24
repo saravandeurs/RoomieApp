@@ -1,7 +1,18 @@
-<table class="card-table">
-  <tr><td>Chore id</td><td>{{ chore.choreId }}</td></tr>
-  <tr><td>Description</td><td>{{ chore.description }}</td></tr>
-  <tr><td>Room</td><td>{{ chore.roomName }}</td></tr>
-  <tr><td>Frequency</td><td>{{ chore.frequency }}</td></tr>
-  <tr><td>Points</td><td>{{ chore.points }}</td></tr>
-</table>
+<mat-card class="card">
+  <mat-card-header>
+    <mat-card-title>{{ chore.description }}</mat-card-title>
+    <mat-card-subtitle>Chore ID: {{ chore.choreId }}</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="details">
+      <strong>Room:</strong> <span>{{ chore.roomName }}</span>
+      <strong>Frequency:</strong> <span>{{ chore.frequency }}</span>
+      <strong>Points:</strong> <span>{{ chore.points }}</span>
+    </div>
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button mat-button color="warn" (click)="deleteChore()">
+      <mat-icon>delete</mat-icon> Delete
+    </button>
+  </mat-card-actions>
+</mat-card>

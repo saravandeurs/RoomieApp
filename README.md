@@ -11,10 +11,10 @@ Exam project for **Designing & Developing**, CBS, autumn 2026.
 | Layer    | Technology |
 |----------|------------|
 | Frontend | Angular 22 (standalone components), TypeScript |
-| Backend  | ASP.NET Core Web API, .NET 8 |
+| Backend  | ASP.NET Core Web API, .NET 8, JWT authentication |
 | Data     | PostgreSQL (hosted on Supabase), accessed with Npgsql through a repository pattern |
 | API docs | Swagger (Swashbuckle) |
-| UI       | Angular Material (toolbar, buttons, form fields) |
+| UI       | Angular Material (toolbar, buttons, form fields, icons, snackbar) |
 | Tests    | xUnit + Moq + WebApplicationFactory (backend), Vitest (frontend), Playwright (E2E) |
 
 ## Project structure
@@ -43,8 +43,9 @@ RoomieApp/
 Run `database/roomiefun.sql` against your PostgreSQL database
 (Supabase: **SQL Editor → New query → paste → Run**; pgAdmin: **Query Tool → open file → Run**).
 
-The script drops and recreates the tables `tenant`, `chore` and `schedule` and inserts test data
-(5 tenants, 6 chores, 10 schedule entries).
+The script drops and recreates the tables `tenant`, `chore`, `schedule` and `users` and inserts test data
+(5 tenants, 6 chores, 10 schedule entries and one admin user). The admin password is stored as a
+bcrypt hash with PostgreSQL's `pgcrypto` extension, never in plain text.
 
 ### 2. Set the connection string
 
@@ -75,6 +76,12 @@ npm run dev
 | Web API        | http://localhost:5100/api |
 | Swagger UI     | http://localhost:5100/swagger |
 
+### 4. Log in
+
+All pages require login. Use the test user **admin** / **admin123**. The API returns a JWT token,
+which the Angular app sends with every request (`jwt-interceptor.ts`). Without a valid token the
+API answers `401 Unauthorized`. Only the admin role may manage roommates.
+
 To run them separately: `dotnet run --project RoomieApp.API` and, in another terminal,
 `cd RoomieApp.NG && ng serve`.
 
@@ -83,16 +90,19 @@ running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
 
 ## Running the tests
 
+In total there are **36 tests**: 15 backend, 15 frontend and 6 end-to-end.
+
 **Backend (xUnit + Moq).** From the root folder:
 
 ```bash
 dotnet test
 ```
 
-- **Unit tests** cover `ChoreController` (200 / 404 responses for get, create, update and delete)
-  and the validation rules on `Chore` (points must be 1-5).
-- **Integration tests** (`ChoreApiIntegrationTests`) start the whole API in memory with
-  `WebApplicationFactory` and send real HTTP requests through to the database: reading chores,
+- **Unit tests** (9) cover `ChoreController` with a mocked repository: 200 / 400 / 404 / 204 responses
+  for get, create, update and delete, including the validation rules (points must be 1-5).
+- **Integration tests** (6, `ChoreApiIntegrationTests`) start the whole API in memory with
+  `WebApplicationFactory` and send real HTTP requests through to the database: login (401 without
+  a token or with a wrong password), reading chores,
   404 for an unknown id, 400 for invalid points, and a create → read → delete round trip that
   cleans up after itself. They need the connection string in User Secrets. To run only the unit
   tests: `dotnet test --filter "Category!=Integration"`.
@@ -108,8 +118,8 @@ stepper on the Chores page (always 1-5) and the "Generate next month" generator 
 are respected and points are shared fairly).
 
 **End-to-end (Playwright).** A real browser clicks through the whole app (Angular → API →
-database): navigation, form validation, adding and deleting a roommate, and generating next
-month's plan. Playwright starts the API and Angular itself if they are not already running.
+database): redirect to login, a wrong password, navigation and logout, form validation, adding and
+deleting a roommate, and generating next month's plan. Playwright starts the API and Angular itself if they are not already running.
 From the `RoomieApp.NG` folder (first time: `npx playwright install chromium`):
 
 ```bash
@@ -121,9 +131,11 @@ npx playwright test --headed    # watch the browser click through the app
 
 | Resource   | Endpoints |
 |------------|-----------|
+| `/api/auth`     | `POST login` (no token needed) |
 | `/api/tenant`   | `GET`, `GET {id}`, `POST`, `PUT`, `DELETE {id}` |
 | `/api/chore`    | `GET`, `GET {id}`, `POST`, `PUT`, `DELETE {id}` |
 | `/api/schedule` | `GET`, `GET {id}`, `GET tenant/{tenantId}`, `POST`, `PUT`, `PUT {id}/complete`, `DELETE {id}` |
 | `/api/overview` | `GET` (optional `?status=`), `GET summary` |
 
-All endpoints can be tried out in Swagger UI.
+All endpoints except login need a JWT token (`Authorization: Bearer <token>`); `/api/tenant` also
+requires the admin role. All endpoints can be tried out in Swagger UI.

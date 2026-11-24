@@ -1,14 +1,12 @@
-.card-table {
-  border-collapse: collapse;
-  width: 100%;
-  max-width: 360px;
+.card {
+  height: 100%;
 }
-.card-table td {
-  border: 1px solid #ccc;
-  padding: 6px 10px;
-}
-.card-table td:first-child {
-  font-weight: 600;
-  background: #f4f4f4;
-  width: 40%;
+
+/* Label and value side by side, as in StudentCard */
+.details {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px;
+  margin-top: 16px;
+  word-break: break-word;
 }
