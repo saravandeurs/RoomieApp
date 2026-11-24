@@ -87,9 +87,9 @@
     <mat-form-field>
       <mat-label>Roommate</mat-label>
       <!-- required: nothing chosen (null) counts as empty -->
-      <mat-select name="tenantId" [(ngModel)]="newSchedule.tenantId" required>
+      <mat-select name="tenantId" [(ngModel)]="newSchedule.tenantId" (ngModelChange)="newSchedule.choreId = null" required>
         @for (t of tenants; track t.tenantId) {
-          <mat-option [value]="t.tenantId">{{ t.name }}</mat-option>
+          <mat-option [value]="t.tenantId">{{ t.name }} ({{ t.householdName }})</mat-option>
         }
       </mat-select>
       <mat-error>Choose a roommate.</mat-error>
@@ -97,8 +97,9 @@
 
     <mat-form-field>
       <mat-label>Chore</mat-label>
+      <!-- Only chores from the chosen roommate's household -->
       <mat-select name="choreId" [(ngModel)]="newSchedule.choreId" required>
-        @for (c of chores; track c.choreId) {
+        @for (c of choresForTenant(newSchedule.tenantId); track c.choreId) {
           <mat-option [value]="c.choreId">{{ c.description }} ({{ c.roomName }})</mat-option>
         }
       </mat-select>

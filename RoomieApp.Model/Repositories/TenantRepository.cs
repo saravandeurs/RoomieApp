@@ -14,7 +14,11 @@ public class TenantRepository : BaseRepository
         // "using" closes the connection automatically (same as try/finally + Close)
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
-        cmd.CommandText = "select * from tenant order by tenant_id";
+        cmd.CommandText = @"
+select t.*, h.name as household_name
+from tenant t
+join household h on h.household_id = t.household_id
+order by t.tenant_id";
 
         var tenants = new List<Tenant>();
         using var data = GetData(dbConn, cmd);
@@ -29,7 +33,11 @@ public class TenantRepository : BaseRepository
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
-        cmd.CommandText = "select * from tenant where tenant_id = @id";
+        cmd.CommandText = @"
+select t.*, h.name as household_name
+from tenant t
+join household h on h.household_id = t.household_id
+where t.tenant_id = @id";
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, id);
 
         using var data = GetData(dbConn, cmd);
@@ -41,8 +49,9 @@ public class TenantRepository : BaseRepository
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
-insert into tenant (tenant_id, name, email, moveindate)
-values (@id, @name, @email, @moveindate)";
+insert into tenant (tenant_id, household_id, name, email, moveindate)
+values (@id, @householdid, @name, @email, @moveindate)";
+        cmd.Parameters.AddWithValue("@householdid", NpgsqlDbType.Varchar, t.HouseholdId);
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, t.TenantId);
         cmd.Parameters.AddWithValue("@name", NpgsqlDbType.Varchar, t.Name);
         cmd.Parameters.AddWithValue("@email", NpgsqlDbType.Varchar, t.Email);
@@ -56,6 +65,7 @@ values (@id, @name, @email, @moveindate)";
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
 update tenant set
+    household_id = @householdid,
     name = @name,
     email = @email,
     moveindate = @moveindate
@@ -63,6 +73,7 @@ where tenant_id = @id";
         cmd.Parameters.AddWithValue("@name", NpgsqlDbType.Varchar, t.Name);
         cmd.Parameters.AddWithValue("@email", NpgsqlDbType.Varchar, t.Email);
         cmd.Parameters.AddWithValue("@moveindate", NpgsqlDbType.Date, t.MoveInDate);
+        cmd.Parameters.AddWithValue("@householdid", NpgsqlDbType.Varchar, t.HouseholdId);
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, t.TenantId);
         return UpdateData(dbConn, cmd);
     }
@@ -83,6 +94,8 @@ where tenant_id = @id";
         return new Tenant
         {
             TenantId = (string)data["tenant_id"],
+            HouseholdId = (string)data["household_id"],
+            HouseholdName = data["household_name"] as string,
             Name = data["name"] as string ?? "",
             Email = data["email"] as string ?? "",
             MoveInDate = DateOnly.FromDateTime((DateTime)data["moveindate"])

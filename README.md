@@ -43,8 +43,9 @@ RoomieApp/
 Run `database/roomiefun.sql` against your PostgreSQL database
 (Supabase: **SQL Editor → New query → paste → Run**; pgAdmin: **Query Tool → open file → Run**).
 
-The script drops and recreates the tables `tenant`, `chore`, `schedule` and `users` and inserts test data
-(5 tenants, 6 chores, 10 schedule entries and one admin user). The admin password is stored as a
+The script drops and recreates the tables `household`, `tenant`, `chore`, `schedule` and `users` and inserts
+test data (2 households, 5 tenants, 10 chores, 10 schedule entries and one admin user). Every roommate
+and every chore belongs to a household, and "Generate next month" plans each household separately. The admin password is stored as a
 bcrypt hash with PostgreSQL's `pgcrypto` extension, never in plain text.
 
 ### 2. Set the connection string
@@ -132,6 +133,7 @@ npx playwright test --headed    # watch the browser click through the app
 | Resource   | Endpoints |
 |------------|-----------|
 | `/api/auth`     | `POST login` (no token needed) |
+| `/api/household`| `GET`, `GET {id}` (read only, used for dropdowns) |
 | `/api/tenant`   | `GET`, `GET {id}`, `POST`, `PUT`, `DELETE {id}` |
 | `/api/chore`    | `GET`, `GET {id}`, `POST`, `PUT`, `DELETE {id}` |
 | `/api/schedule` | `GET`, `GET {id}`, `GET tenant/{tenantId}`, `POST`, `PUT`, `PUT {id}/complete`, `DELETE {id}` |

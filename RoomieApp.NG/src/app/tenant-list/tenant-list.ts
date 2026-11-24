@@ -6,6 +6,8 @@ import { TenantService } from '../services/tenant';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { NotificationService } from '../services/notification-service';
+import { Household } from '../models/household';
+import { HouseholdService } from '../services/household';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -17,11 +19,13 @@ import { MatSelectModule } from '@angular/material/select';
   styleUrl: './tenant-list.css'
 })
 export class TenantList implements OnInit {
-  constructor(private tenantService: TenantService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
+  constructor(private tenantService: TenantService, private householdService: HouseholdService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   tenants: Tenant[] = [];
   filteredTenants: Tenant[] = [];
   searchTerm: string = '';
+  householdFilter: string = ''; // '' = all households
+  households: Household[] = [];
   sortBy: string = 'name';
   sortDirection: 'asc' | 'desc' = 'asc';
   loading = true;
@@ -32,6 +36,13 @@ export class TenantList implements OnInit {
   newTenant: Tenant = this.emptyTenant();
 
   ngOnInit(): void {
+    this.householdService.getHouseholds().subscribe({
+      next: (households) => {
+        this.households = households;
+        this.cdr.markForCheck();
+      },
+      error: (err) => console.error(err)
+    });
     this.load();
   }
 
@@ -55,6 +66,7 @@ export class TenantList implements OnInit {
   openForm(): void {
     this.newTenant = this.emptyTenant();
     this.newTenant.tenantId = this.nextId();
+    this.newTenant.householdId = this.householdFilter || (this.households.length ? this.households[0].householdId : '');
     this.formError = null;
     this.showForm = true;
   }
@@ -85,8 +97,9 @@ export class TenantList implements OnInit {
   applyFiltersAndSort(): void {
     const term = this.searchTerm.toLowerCase();
     const result = this.tenants.filter(tenant =>
-      tenant.name.toLowerCase().includes(term) ||
-      tenant.email.toLowerCase().includes(term)
+      (this.householdFilter === '' || tenant.householdId === this.householdFilter) &&
+      (tenant.name.toLowerCase().includes(term) ||
+       tenant.email.toLowerCase().includes(term))
     );
     result.sort((a, b) => {
       let aVal: any = a[this.sortBy as keyof Tenant];
@@ -123,6 +136,6 @@ export class TenantList implements OnInit {
   }
 
   private emptyTenant(): Tenant {
-    return { tenantId: '', name: '', email: '', moveInDate: '' };
+    return { tenantId: '', householdId: '', name: '', email: '', moveInDate: '' };
   }
 }

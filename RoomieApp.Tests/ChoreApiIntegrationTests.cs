@@ -107,7 +107,7 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
 
         // A full round trip through the real database. It cleans up after itself.
         // Arrange
-        var chore = new Chore { ChoreId = "C999", Description = "Integration test chore", RoomName = "Test room", Frequency = "Weekly", Points = 3 };
+        var chore = new Chore { ChoreId = "C999", Description = "Integration test chore", RoomName = "Test room", Frequency = "Weekly", Points = 3, HouseholdId = "H001" };
 
         try
         {

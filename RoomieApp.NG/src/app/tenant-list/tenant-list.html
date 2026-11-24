@@ -18,6 +18,16 @@
     </mat-form-field>
 
     <mat-form-field>
+      <mat-label>Household</mat-label>
+      <mat-select name="householdId" [(ngModel)]="newTenant.householdId" required>
+        @for (h of households; track h.householdId) {
+          <mat-option [value]="h.householdId">{{ h.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Choose a household.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
       <mat-label>Name</mat-label>
       <input matInput name="name" [(ngModel)]="newTenant.name" #name="ngModel"
              required minlength="2" maxlength="50" placeholder="e.g. Anna Jensen" />
@@ -69,6 +79,15 @@
       <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFiltersAndSort()"
              placeholder="Search by name or email">
       <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="sort-field">
+      <mat-label>Household</mat-label>
+      <mat-select [(ngModel)]="householdFilter" (ngModelChange)="applyFiltersAndSort()">
+        <mat-option value="">All households</mat-option>
+        @for (h of households; track h.householdId) {
+          <mat-option [value]="h.householdId">{{ h.name }}</mat-option>
+        }
+      </mat-select>
     </mat-form-field>
     <mat-form-field appearance="outline" class="sort-field">
       <mat-label>Sort by</mat-label>

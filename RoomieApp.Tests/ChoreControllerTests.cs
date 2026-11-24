@@ -69,7 +69,7 @@ public class ChoreControllerTests
     [Fact]
     public void Post_ReturnsOk_WhenInsertSucceeds()
     {
-        var chore = new Chore { ChoreId = "C007", Frequency = "Weekly", Points = 3 };
+        var chore = new Chore { ChoreId = "C007", Frequency = "Weekly", Points = 3, HouseholdId = "H001" };
         _repoMock.Setup(r => r.InsertChore(chore)).Returns(true);
         var result = _controller.Post(chore);
         Assert.IsType<OkResult>(result);

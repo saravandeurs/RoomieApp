@@ -52,6 +52,10 @@ public class ChoreController : ControllerBase
         {
             return BadRequest("Frequency must be Daily, Weekly, Monthly or Yearly");
         }
+        if (string.IsNullOrEmpty(chore.HouseholdId))
+        {
+            return BadRequest("Household is required");
+        }
         try
         {
             bool status = Repository.InsertChore(chore);

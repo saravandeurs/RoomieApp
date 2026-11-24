@@ -13,7 +13,11 @@ public class ChoreRepository : BaseRepository
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
-        cmd.CommandText = "select * from chore order by chore_id";
+        cmd.CommandText = @"
+select c.*, h.name as household_name
+from chore c
+join household h on h.household_id = c.household_id
+order by c.chore_id";
 
         var chores = new List<Chore>();
         using var data = GetData(dbConn, cmd);
@@ -28,7 +32,11 @@ public class ChoreRepository : BaseRepository
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
-        cmd.CommandText = "select * from chore where chore_id = @id";
+        cmd.CommandText = @"
+select c.*, h.name as household_name
+from chore c
+join household h on h.household_id = c.household_id
+where c.chore_id = @id";
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, id);
 
         using var data = GetData(dbConn, cmd);
@@ -40,8 +48,9 @@ public class ChoreRepository : BaseRepository
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
-insert into chore (chore_id, description, room_name, frequency, points)
-values (@id, @description, @roomname, @frequency, @points)";
+insert into chore (chore_id, description, room_name, frequency, points, household_id)
+values (@id, @description, @roomname, @frequency, @points, @householdid)";
+        cmd.Parameters.AddWithValue("@householdid", NpgsqlDbType.Varchar, c.HouseholdId);
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, c.ChoreId);
         cmd.Parameters.AddWithValue("@description", NpgsqlDbType.Varchar, c.Description);
         cmd.Parameters.AddWithValue("@roomname", NpgsqlDbType.Varchar, c.RoomName);
@@ -59,8 +68,10 @@ update chore set
     description = @description,
     room_name = @roomname,
     frequency = @frequency,
-    points = @points
+    points = @points,
+    household_id = @householdid
 where chore_id = @id";
+        cmd.Parameters.AddWithValue("@householdid", NpgsqlDbType.Varchar, c.HouseholdId);
         cmd.Parameters.AddWithValue("@description", NpgsqlDbType.Varchar, c.Description);
         cmd.Parameters.AddWithValue("@roomname", NpgsqlDbType.Varchar, c.RoomName);
         cmd.Parameters.AddWithValue("@frequency", NpgsqlDbType.Varchar, c.Frequency);
@@ -86,7 +97,9 @@ where chore_id = @id";
             Description = data["description"] as string ?? "",
             RoomName = data["room_name"] as string ?? "",
             Frequency = data["frequency"] as string ?? "",
-            Points = data["points"] is int p ? p : 1
+            Points = data["points"] is int p ? p : 1,
+            HouseholdId = (string)data["household_id"],
+            HouseholdName = data["household_name"] as string
         };
     }
 }

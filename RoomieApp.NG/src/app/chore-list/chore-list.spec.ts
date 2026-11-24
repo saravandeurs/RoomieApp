@@ -22,7 +22,7 @@ describe('ChoreList', () => {
     component = fixture.componentInstance;
 
     // Arrange: one chore with 2 points
-    chore = { choreId: 'C001', description: 'Wash dishes', roomName: 'Kitchen', frequency: 'Daily', points: 2 };
+    chore = { choreId: 'C001', description: 'Wash dishes', roomName: 'Kitchen', frequency: 'Daily', points: 2, householdId: 'H001' };
     component.chores = [chore];
   });
 

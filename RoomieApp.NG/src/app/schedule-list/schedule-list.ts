@@ -95,6 +95,12 @@ export class ScheduleList implements OnInit {
     });
   }
 
+  // Chores the chosen roommate can get: only chores from their own household
+  choresForTenant(tenantId: string | null): Chore[] {
+    const tenant = this.tenants.find(t => t.tenantId === tenantId);
+    return tenant ? this.chores.filter(c => c.householdId === tenant.householdId) : [];
+  }
+
   // ---------- Tabs ----------
 
   get filteredSchedules(): Schedule[] {
@@ -189,39 +195,46 @@ export class ScheduleList implements OnInit {
     const plan: PlannedTask[] = [];
     const weeks = this.weekDates();
 
-    weeks.forEach((dueDate, i) => {
-      const isLastWeek = i === weeks.length - 1;
+    // Each household is planned on its own: its chores are only shared between its own roommates
+    const householdIds = [...new Set(this.tenants.map(t => t.householdId))];
+    for (const householdId of householdIds) {
+      const tenants = this.tenants.filter(t => t.householdId === householdId);
+      const chores = this.chores.filter(c => c.householdId === householdId);
 
-      // Weekly and daily chores every week, monthly chores only in the last week
-      const dueThisWeek = this.chores.filter(c =>
-        c.frequency === 'Weekly' ||
-        c.frequency === 'Daily' ||
-        (c.frequency === 'Monthly' && isLastWeek)
-      );
+      weeks.forEach((dueDate, i) => {
+        const isLastWeek = i === weeks.length - 1;
 
-      // Shuffle first, then sort by points (biggest first). Equal points stay in random order.
-      const roundChores = this.shuffle([...dueThisWeek])
-        .sort((a, b) => (b.points ?? 1) - (a.points ?? 1));
+        // Weekly and daily chores every week, monthly chores only in the last week
+        const dueThisWeek = chores.filter(c =>
+          c.frequency === 'Weekly' ||
+          c.frequency === 'Daily' ||
+          (c.frequency === 'Monthly' && isLastWeek)
+        );
 
-      for (const chore of roundChores) {
-        const points = chore.points ?? 1;
-        // The roommate with the fewest points gets the chore (random if tied)
-        const candidates = this.shuffle([...this.tenants])
-          .sort((a, b) => totals[a.tenantId] - totals[b.tenantId]);
+        // Shuffle first, then sort by points (biggest first). Equal points stay in random order.
+        const roundChores = this.shuffle([...dueThisWeek])
+          .sort((a, b) => (b.points ?? 1) - (a.points ?? 1));
 
-        let chosen = candidates[0];
-        // Rotate: avoid giving the same person the same chore two weeks in a row, if it stays fair
-        if (candidates.length > 1
-            && chosen.tenantId === lastHolder[chore.choreId]
-            && totals[candidates[1].tenantId] - totals[chosen.tenantId] < points) {
-          chosen = candidates[1];
+        for (const chore of roundChores) {
+          const points = chore.points ?? 1;
+          // The roommate with the fewest points gets the chore (random if tied)
+          const candidates = this.shuffle([...tenants])
+            .sort((a, b) => totals[a.tenantId] - totals[b.tenantId]);
+
+          let chosen = candidates[0];
+          // Rotate: avoid giving the same person the same chore two weeks in a row, if it stays fair
+          if (candidates.length > 1
+              && chosen.tenantId === lastHolder[chore.choreId]
+              && totals[candidates[1].tenantId] - totals[chosen.tenantId] < points) {
+            chosen = candidates[1];
+          }
+
+          totals[chosen.tenantId] += points;
+          lastHolder[chore.choreId] = chosen.tenantId;
+          plan.push({ tenantId: chosen.tenantId, choreId: chore.choreId, dueDate, points });
         }
-
-        totals[chosen.tenantId] += points;
-        lastHolder[chore.choreId] = chosen.tenantId;
-        plan.push({ tenantId: chosen.tenantId, choreId: chore.choreId, dueDate, points });
-      }
-    });
+      });
+    }
 
     this.preview = plan;
     if (!plan.length) {

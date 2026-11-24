@@ -5,7 +5,7 @@
 /* Label and value side by side, as in StudentCard */
 .details {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 100px 1fr;
   gap: 8px;
   margin-top: 16px;
   word-break: break-word;

@@ -49,6 +49,10 @@ public class TenantController : ControllerBase
         {
             return BadRequest("Email is not valid");
         }
+        if (string.IsNullOrEmpty(tenant.HouseholdId))
+        {
+            return BadRequest("Household is required");
+        }
         try
         {
             bool status = Repository.InsertTenant(tenant);

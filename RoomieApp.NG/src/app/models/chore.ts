@@ -6,4 +6,6 @@ export interface Chore {
   roomName: string;
   frequency: ChoreFrequency;
   points: number;
+  householdId: string;
+  householdName?: string | null; // filled by the API when reading
 }

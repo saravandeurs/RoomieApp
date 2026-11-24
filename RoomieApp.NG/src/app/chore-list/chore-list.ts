@@ -7,6 +7,8 @@ import { ChoreService } from '../services/chore';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { NotificationService } from '../services/notification-service';
+import { Household } from '../models/household';
+import { HouseholdService } from '../services/household';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,11 +20,13 @@ import { MatSelectModule } from '@angular/material/select';
   styleUrl: './chore-list.css'
 })
 export class ChoreList implements OnInit {
-  constructor(private choreService: ChoreService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
+  constructor(private choreService: ChoreService, private householdService: HouseholdService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   chores: Chore[] = [];
   filteredChores: Chore[] = [];
   searchTerm: string = '';
+  householdFilter: string = ''; // '' = all households
+  households: Household[] = [];
   sortBy: string = 'description';
   sortDirection: 'asc' | 'desc' = 'asc';
   loading = true;
@@ -42,6 +46,13 @@ export class ChoreList implements OnInit {
   savingAll = false;
 
   ngOnInit(): void {
+    this.householdService.getHouseholds().subscribe({
+      next: (households) => {
+        this.households = households;
+        this.cdr.markForCheck();
+      },
+      error: (err) => console.error(err)
+    });
     this.load();
   }
 
@@ -68,6 +79,7 @@ export class ChoreList implements OnInit {
   openForm(): void {
     this.newChore = this.emptyChore();
     this.newChore.choreId = this.nextId();
+    this.newChore.householdId = this.householdFilter || (this.households.length ? this.households[0].householdId : '');
     this.formError = null;
     this.showForm = true;
   }
@@ -174,8 +186,9 @@ export class ChoreList implements OnInit {
   applyFiltersAndSort(): void {
     const term = this.searchTerm.toLowerCase();
     const result = this.chores.filter(chore =>
-      chore.description.toLowerCase().includes(term) ||
-      chore.roomName.toLowerCase().includes(term)
+      (this.householdFilter === '' || chore.householdId === this.householdFilter) &&
+      (chore.description.toLowerCase().includes(term) ||
+       chore.roomName.toLowerCase().includes(term))
     );
     result.sort((a, b) => {
       let aVal: any = a[this.sortBy as keyof Chore];
@@ -213,6 +226,6 @@ export class ChoreList implements OnInit {
   }
 
   private emptyChore(): Chore {
-    return { choreId: '', description: '', roomName: '', frequency: 'Weekly', points: 1 };
+    return { choreId: '', description: '', roomName: '', frequency: 'Weekly', points: 1, householdId: '' };
   }
 }

@@ -11,4 +11,8 @@ public class Chore
 
     // How much work the chore is. Used to divide chores fairly.
     public int Points { get; set; } = 1;
+
+    public string HouseholdId { get; set; } = string.Empty;
+    // Only filled when reading (join with household), so the app can show the name
+    public string? HouseholdName { get; set; }
 }

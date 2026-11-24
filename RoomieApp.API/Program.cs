@@ -11,6 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Repositories, so the controllers can get them in their constructor
+builder.Services.AddScoped<HouseholdRepository>();
 builder.Services.AddScoped<TenantRepository>();
 builder.Services.AddScoped<ChoreRepository>();
 builder.Services.AddScoped<ScheduleRepository>();

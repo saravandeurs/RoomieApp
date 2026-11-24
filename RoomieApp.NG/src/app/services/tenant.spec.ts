@@ -25,8 +25,8 @@ describe('TenantService', () => {
 
   it('getTenants() sends GET to /api/Tenant and returns the list', () => {
     const fakeTenants: Tenant[] = [
-      { tenantId: 'T001', name: 'Alice Johnson', email: 'alice@email.com', moveInDate: '2023-01-15' },
-      { tenantId: 'T002', name: 'Brian Smith', email: 'brian@email.com', moveInDate: '2023-03-01' }
+      { tenantId: 'T001', householdId: 'H001', name: 'Alice Johnson', email: 'alice@email.com', moveInDate: '2023-01-15' },
+      { tenantId: 'T002', householdId: 'H001', name: 'Brian Smith', email: 'brian@email.com', moveInDate: '2023-03-01' }
     ];
     let result: Tenant[] = [];
 
@@ -40,7 +40,7 @@ describe('TenantService', () => {
   });
 
   it('createTenant() sends POST with the tenant in the body', () => {
-    const tenant: Tenant = { tenantId: 'T006', name: 'Anna Jensen', email: 'anna@example.com', moveInDate: '2026-11-01' };
+    const tenant: Tenant = { tenantId: 'T006', householdId: 'H001', name: 'Anna Jensen', email: 'anna@example.com', moveInDate: '2026-11-01' };
 
     service.createTenant(tenant).subscribe();
 

@@ -13,15 +13,15 @@ describe('ScheduleList generator', () => {
   let fixture: ComponentFixture<ScheduleList>;
 
   const tenants: Tenant[] = ['T001', 'T002', 'T003', 'T004', 'T005'].map(id =>
-    ({ tenantId: id, name: id, email: `${id}@email.com`, moveInDate: '2024-01-01' }));
+    ({ tenantId: id, householdId: 'H001', name: id, email: `${id}@email.com`, moveInDate: '2024-01-01' }));
 
   const chores: Chore[] = [
-    { choreId: 'C001', description: 'Wash dishes',        roomName: 'Kitchen',     frequency: 'Daily',   points: 2 },
-    { choreId: 'C002', description: 'Take out trash',     roomName: 'Kitchen',     frequency: 'Weekly',  points: 1 },
-    { choreId: 'C003', description: 'Vacuum living room', roomName: 'Living Room', frequency: 'Weekly',  points: 2 },
-    { choreId: 'C004', description: 'Clean bathroom',     roomName: 'Bathroom',    frequency: 'Weekly',  points: 4 },
-    { choreId: 'C005', description: 'Mop floors',         roomName: 'Hallway',     frequency: 'Monthly', points: 3 },
-    { choreId: 'C006', description: 'Deep clean fridge',  roomName: 'Kitchen',     frequency: 'Yearly',  points: 5 }
+    { choreId: 'C001', description: 'Wash dishes',        roomName: 'Kitchen',     frequency: 'Daily',   points: 2, householdId: 'H001' },
+    { choreId: 'C002', description: 'Take out trash',     roomName: 'Kitchen',     frequency: 'Weekly',  points: 1, householdId: 'H001' },
+    { choreId: 'C003', description: 'Vacuum living room', roomName: 'Living Room', frequency: 'Weekly',  points: 2, householdId: 'H001' },
+    { choreId: 'C004', description: 'Clean bathroom',     roomName: 'Bathroom',    frequency: 'Weekly',  points: 4, householdId: 'H001' },
+    { choreId: 'C005', description: 'Mop floors',         roomName: 'Hallway',     frequency: 'Monthly', points: 3, householdId: 'H001' },
+    { choreId: 'C006', description: 'Deep clean fridge',  roomName: 'Kitchen',     frequency: 'Yearly',  points: 5, householdId: 'H001' }
   ];
 
   beforeEach(async () => {
@@ -61,6 +61,21 @@ describe('ScheduleList generator', () => {
       const totals = component.previewByTenant.map(p => p.total);
       const difference = Math.max(...totals) - Math.min(...totals);
       expect(difference).toBeLessThanOrEqual(4);   // 4 = the biggest planned chore (Clean bathroom)
+    }
+  });
+
+  it('never gives a roommate a chore from another household', () => {
+    // Arrange: one more household with its own roommate and chore
+    component.tenants = [...tenants, { tenantId: 'T006', householdId: 'H002', name: 'T006', email: 'T006@email.com', moveInDate: '2024-01-01' }];
+    component.chores = [...chores, { choreId: 'C007', description: 'Water plants', roomName: 'Living Room', frequency: 'Weekly', points: 1, householdId: 'H002' }];
+
+    component.generate();
+
+    // Every planned chore belongs to the same household as the roommate who gets it
+    for (const task of component.preview) {
+      const tenant = component.tenants.find(t => t.tenantId === task.tenantId)!;
+      const chore = component.chores.find(c => c.choreId === task.choreId)!;
+      expect(chore.householdId).toBe(tenant.householdId);
     }
   });
 
