@@ -11,90 +11,115 @@ namespace RoomieApp.API.Controllers;
 [Authorize]
 public class ScheduleController : ControllerBase
 {
-    private readonly ScheduleRepository _repository;
+    private static readonly string[] Statuses = { "Pending", "Completed", "Overdue" };
 
+    protected ScheduleRepository Repository { get; }
     public ScheduleController(ScheduleRepository repository)
     {
-        _repository = repository;
+        Repository = repository;
     }
 
-    // GET: api/Schedule
-    [HttpGet]
-    public ActionResult<IEnumerable<Schedule>> GetSchedules()
-    {
-        return Ok(_repository.GetSchedules());
-    }
-
-    // GET: api/Schedule/S001
     [HttpGet("{id}")]
-    public ActionResult<Schedule> GetSchedule(string id)
+    public ActionResult<Schedule> GetSchedule([FromRoute] string id)
     {
-        var schedule = _repository.GetScheduleById(id);
-        if (schedule == null) return NotFound($"Schedule med id '{id}' findes ikke.");
+        Schedule? schedule = Repository.GetScheduleById(id);
+        if (schedule == null)
+        {
+            return NotFound();
+        }
         return Ok(schedule);
     }
 
-    // GET: api/Schedule/tenant/T001  -> alle opgaver for én roomie
-    [HttpGet("tenant/{tenantId}")]
-    public ActionResult<IEnumerable<Schedule>> GetSchedulesForTenant(string tenantId)
+    [HttpGet]
+    public ActionResult<IEnumerable<Schedule>> GetSchedules()
     {
-        return Ok(_repository.GetSchedulesByTenant(tenantId));
+        return Ok(Repository.GetSchedules());
     }
 
-    // POST: api/Schedule
+    // All chores for one roommate, e.g. GET api/Schedule/tenant/T001
+    [HttpGet("tenant/{tenantId}")]
+    public ActionResult<IEnumerable<Schedule>> GetSchedulesForTenant([FromRoute] string tenantId)
+    {
+        return Ok(Repository.GetSchedulesByTenant(tenantId));
+    }
+
     [HttpPost]
     public ActionResult Post([FromBody] Schedule schedule)
     {
+        if (schedule == null)
+        {
+            return BadRequest("Schedule info not correct");
+        }
+        if (!Statuses.Contains(schedule.Status))
+        {
+            return BadRequest("Status must be Pending, Completed or Overdue");
+        }
         try
         {
-            _repository.InsertSchedule(schedule);
-            return Ok();
+            bool status = Repository.InsertSchedule(schedule);
+            if (status)
+            {
+                return Ok();
+            }
+            return BadRequest();
         }
         catch (PostgresException ex)
         {
-            // Fx hvis tenant/chore ikke findes (foreign key) eller status er ugyldig
+            // For example if the roommate or chore does not exist (foreign key)
             return BadRequest(ex.MessageText);
         }
     }
 
-    // PUT: api/Schedule
     [HttpPut]
-    public ActionResult Put([FromBody] Schedule schedule)
+    public ActionResult UpdateSchedule([FromBody] Schedule schedule)
     {
-        try
+        if (schedule == null)
         {
-            bool updated = _repository.UpdateSchedule(schedule);
-            if (!updated) return NotFound($"Schedule med id '{schedule.ScheduleId}' findes ikke.");
+            return BadRequest("Schedule info not correct");
+        }
+        Schedule? existingSchedule = Repository.GetScheduleById(schedule.ScheduleId);
+        if (existingSchedule == null)
+        {
+            return NotFound($"Schedule with id {schedule.ScheduleId} not found");
+        }
+        bool status = Repository.UpdateSchedule(schedule);
+        if (status)
+        {
             return Ok();
         }
-        catch (PostgresException ex)
-        {
-            return BadRequest(ex.MessageText);
-        }
+        return BadRequest("Something went wrong");
     }
 
-    // PUT: api/Schedule/S002/complete  -> markér en opgave som klaret
+    // Mark a chore as done, e.g. PUT api/Schedule/S002/complete
     [HttpPut("{id}/complete")]
-    public ActionResult MarkAsCompleted(string id)
+    public ActionResult MarkAsCompleted([FromRoute] string id)
     {
-        bool updated = _repository.SetStatus(id, "Completed");
-        if (!updated) return NotFound($"Schedule med id '{id}' findes ikke.");
-        return Ok();
-    }
-
-    // DELETE: api/Schedule/S001
-    [HttpDelete("{id}")]
-    public ActionResult Delete(string id)
-    {
-        try
+        Schedule? existingSchedule = Repository.GetScheduleById(id);
+        if (existingSchedule == null)
         {
-            bool deleted = _repository.DeleteSchedule(id);
-            if (!deleted) return NotFound($"Schedule med id '{id}' findes ikke.");
+            return NotFound($"Schedule with id {id} not found");
+        }
+        bool status = Repository.SetStatus(id, "Completed");
+        if (status)
+        {
             return Ok();
         }
-        catch (PostgresException ex)
+        return BadRequest("Something went wrong");
+    }
+
+    [HttpDelete("{id}")]
+    public ActionResult DeleteSchedule([FromRoute] string id)
+    {
+        Schedule? existingSchedule = Repository.GetScheduleById(id);
+        if (existingSchedule == null)
         {
-            return BadRequest(ex.MessageText);
+            return NotFound($"Schedule with id {id} not found");
         }
+        bool status = Repository.DeleteSchedule(id);
+        if (status)
+        {
+            return NoContent();
+        }
+        return BadRequest($"Unable to delete schedule with id {id}");
     }
 }

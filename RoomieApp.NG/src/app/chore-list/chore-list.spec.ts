@@ -55,11 +55,11 @@ describe('ChoreList', () => {
     expect(component.pointsOf(chore)).toBe(1);
   });
 
-  it('points can never go above 10', () => {
-    chore.points = 10;
+  it('points can never go above 5', () => {
+    chore.points = 5;
 
     component.changePoints(chore, 1);
 
-    expect(component.pointsOf(chore)).toBe(10);
+    expect(component.pointsOf(chore)).toBe(5);
   });
 });

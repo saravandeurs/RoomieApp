@@ -1,7 +1,7 @@
 namespace RoomieApp.Model.Entities;
 
-// Én linje i oversigten: "hvem skal gøre hvad, hvor og hvornår"
-// Samler data fra schedule, tenant og chore, så man ser navne i stedet for id'er.
+// One line in the overview: "who does what, where and when"
+// Combines schedule, tenant and chore, so we see names instead of ids.
 public class ChoreAssignment
 {
     public string ScheduleId { get; set; } = string.Empty;

@@ -1,6 +1,6 @@
 namespace RoomieApp.Model.Entities;
 
-// Status for én roomie: hvor mange opgaver er klaret, venter eller er forsinkede
+// Status for one roommate: how many chores are completed, pending or overdue
 public class TenantSummary
 {
     public string TenantId { get; set; } = string.Empty;

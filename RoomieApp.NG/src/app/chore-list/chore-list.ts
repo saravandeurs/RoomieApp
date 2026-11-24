@@ -32,7 +32,7 @@ export class ChoreList implements OnInit {
   frequencies: ChoreFrequency[] = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
 
   readonly minPoints = 1;
-  readonly maxPoints = 10;
+  readonly maxPoints = 5;
 
   // Points changed on screen but not saved yet, per chore id
   editedPoints: Record<string, number> = {};

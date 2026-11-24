@@ -90,7 +90,7 @@ dotnet test
 ```
 
 - **Unit tests** cover `ChoreController` (200 / 404 responses for get, create, update and delete)
-  and the validation rules on `Chore` (points must be 1-10).
+  and the validation rules on `Chore` (points must be 1-5).
 - **Integration tests** (`ChoreApiIntegrationTests`) start the whole API in memory with
   `WebApplicationFactory` and send real HTTP requests through to the database: reading chores,
   404 for an unknown id, 400 for invalid points, and a create → read → delete round trip that
@@ -104,7 +104,7 @@ npx ng test --watch=false
 ```
 
 They cover `TenantService` (the HTTP requests, using `HttpTestingController`), the points
-stepper on the Chores page (always 1-10) and the "Generate next month" generator (frequencies
+stepper on the Chores page (always 1-5) and the "Generate next month" generator (frequencies
 are respected and points are shared fairly).
 
 **End-to-end (Playwright).** A real browser clicks through the whole app (Angular → API →

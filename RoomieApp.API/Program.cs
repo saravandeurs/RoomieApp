@@ -10,7 +10,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Repositories, så controllerne kan få dem ind i deres constructor
+// Repositories, so the controllers can get them in their constructor
 builder.Services.AddScoped<TenantRepository>();
 builder.Services.AddScoped<ChoreRepository>();
 builder.Services.AddScoped<ScheduleRepository>();

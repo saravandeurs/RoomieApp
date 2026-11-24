@@ -11,74 +11,93 @@ namespace RoomieApp.API.Controllers;
 [Authorize(Roles = "admin")]
 public class TenantController : ControllerBase
 {
-    private readonly TenantRepository _repository;
-
+    protected TenantRepository Repository { get; }
     public TenantController(TenantRepository repository)
     {
-        _repository = repository;
+        Repository = repository;
     }
 
-    // GET: api/Tenant
-    [HttpGet]
-    public ActionResult<IEnumerable<Tenant>> GetTenants()
-    {
-        return Ok(_repository.GetTenants());
-    }
-
-    // GET: api/Tenant/T001
     [HttpGet("{id}")]
-    public ActionResult<Tenant> GetTenant(string id)
+    public ActionResult<Tenant> GetTenant([FromRoute] string id)
     {
-        var tenant = _repository.GetTenantById(id);
-        if (tenant == null) return NotFound($"Tenant med id '{id}' findes ikke.");
+        Tenant? tenant = Repository.GetTenantById(id);
+        if (tenant == null)
+        {
+            return NotFound();
+        }
         return Ok(tenant);
     }
 
-    // POST: api/Tenant
+    [HttpGet]
+    public ActionResult<IEnumerable<Tenant>> GetTenants()
+    {
+        return Ok(Repository.GetTenants());
+    }
+
     [HttpPost]
     public ActionResult Post([FromBody] Tenant tenant)
     {
+        if (tenant == null)
+        {
+            return BadRequest("Tenant info not correct");
+        }
+        if (tenant.Name.Length < 2)
+        {
+            return BadRequest("Name must be at least 2 characters");
+        }
+        if (!tenant.Email.Contains('@'))
+        {
+            return BadRequest("Email is not valid");
+        }
         try
         {
-            _repository.InsertTenant(tenant);
-            return Ok();
+            bool status = Repository.InsertTenant(tenant);
+            if (status)
+            {
+                return Ok();
+            }
+            return BadRequest();
         }
         catch (PostgresException ex)
         {
-            // Fx hvis id'et allerede findes. Giver en læsbar 400-fejl i stedet for en 500.
+            // For example if the id already exists: a readable 400 instead of a 500
             return BadRequest(ex.MessageText);
         }
     }
 
-    // PUT: api/Tenant
     [HttpPut]
-    public ActionResult Put([FromBody] Tenant tenant)
+    public ActionResult UpdateTenant([FromBody] Tenant tenant)
     {
-        try
+        if (tenant == null)
         {
-            bool updated = _repository.UpdateTenant(tenant);
-            if (!updated) return NotFound($"Tenant med id '{tenant.TenantId}' findes ikke.");
+            return BadRequest("Tenant info not correct");
+        }
+        Tenant? existingTenant = Repository.GetTenantById(tenant.TenantId);
+        if (existingTenant == null)
+        {
+            return NotFound($"Tenant with id {tenant.TenantId} not found");
+        }
+        bool status = Repository.UpdateTenant(tenant);
+        if (status)
+        {
             return Ok();
         }
-        catch (PostgresException ex)
-        {
-            return BadRequest(ex.MessageText);
-        }
+        return BadRequest("Something went wrong");
     }
 
-    // DELETE: api/Tenant/T001
     [HttpDelete("{id}")]
-    public ActionResult Delete(string id)
+    public ActionResult DeleteTenant([FromRoute] string id)
     {
-        try
+        Tenant? existingTenant = Repository.GetTenantById(id);
+        if (existingTenant == null)
         {
-            bool deleted = _repository.DeleteTenant(id);
-            if (!deleted) return NotFound($"Tenant med id '{id}' findes ikke.");
-            return Ok();
+            return NotFound($"Tenant with id {id} not found");
         }
-        catch (PostgresException ex)
+        bool status = Repository.DeleteTenant(id);
+        if (status)
         {
-            return BadRequest(ex.MessageText);
+            return NoContent();
         }
+        return BadRequest($"Unable to delete tenant with id {id}");
     }
 }

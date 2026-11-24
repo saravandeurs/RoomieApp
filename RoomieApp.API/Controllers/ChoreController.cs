@@ -11,74 +11,100 @@ namespace RoomieApp.API.Controllers;
 [Authorize]
 public class ChoreController : ControllerBase
 {
-    private readonly ChoreRepository _repository;
+    private static readonly string[] Frequencies = { "Daily", "Weekly", "Monthly", "Yearly" };
 
+    protected ChoreRepository Repository { get; }
     public ChoreController(ChoreRepository repository)
     {
-        _repository = repository;
+        Repository = repository;
     }
 
-    // GET: api/Chore
-    [HttpGet]
-    public ActionResult<IEnumerable<Chore>> GetChores()
-    {
-        return Ok(_repository.GetChores());
-    }
-
-    // GET: api/Chore/C001
     [HttpGet("{id}")]
-    public ActionResult<Chore> GetChore(string id)
+    public ActionResult<Chore> GetChore([FromRoute] string id)
     {
-        var chore = _repository.GetChoreById(id);
-        if (chore == null) return NotFound($"Chore med id '{id}' findes ikke.");
+        Chore? chore = Repository.GetChoreById(id);
+        if (chore == null)
+        {
+            return NotFound();
+        }
         return Ok(chore);
     }
 
-    // POST: api/Chore
+    [HttpGet]
+    public ActionResult<IEnumerable<Chore>> GetChores()
+    {
+        return Ok(Repository.GetChores());
+    }
+
     [HttpPost]
     public ActionResult Post([FromBody] Chore chore)
     {
+        if (chore == null)
+        {
+            return BadRequest("Chore info not correct");
+        }
+        // Server-side validation (L7): the same rules as the Angular form and the database
+        if (chore.Points < 1 || chore.Points > 5)
+        {
+            return BadRequest("Points must be between 1 and 5");
+        }
+        if (!Frequencies.Contains(chore.Frequency))
+        {
+            return BadRequest("Frequency must be Daily, Weekly, Monthly or Yearly");
+        }
         try
         {
-            _repository.InsertChore(chore);
-            return Ok();
+            bool status = Repository.InsertChore(chore);
+            if (status)
+            {
+                return Ok();
+            }
+            return BadRequest();
         }
         catch (PostgresException ex)
         {
-            // Fx hvis frequency ikke er Daily/Weekly/Monthly/Yearly
+            // For example if the id already exists: a readable 400 instead of a 500
             return BadRequest(ex.MessageText);
         }
     }
 
-    // PUT: api/Chore
     [HttpPut]
-    public ActionResult Put([FromBody] Chore chore)
+    public ActionResult UpdateChore([FromBody] Chore chore)
     {
-        try
+        if (chore == null)
         {
-            bool updated = _repository.UpdateChore(chore);
-            if (!updated) return NotFound($"Chore med id '{chore.ChoreId}' findes ikke.");
+            return BadRequest("Chore info not correct");
+        }
+        if (chore.Points < 1 || chore.Points > 5)
+        {
+            return BadRequest("Points must be between 1 and 5");
+        }
+        Chore? existingChore = Repository.GetChoreById(chore.ChoreId);
+        if (existingChore == null)
+        {
+            return NotFound($"Chore with id {chore.ChoreId} not found");
+        }
+        bool status = Repository.UpdateChore(chore);
+        if (status)
+        {
             return Ok();
         }
-        catch (PostgresException ex)
-        {
-            return BadRequest(ex.MessageText);
-        }
+        return BadRequest("Something went wrong");
     }
 
-    // DELETE: api/Chore/C001
     [HttpDelete("{id}")]
-    public ActionResult Delete(string id)
+    public ActionResult DeleteChore([FromRoute] string id)
     {
-        try
+        Chore? existingChore = Repository.GetChoreById(id);
+        if (existingChore == null)
         {
-            bool deleted = _repository.DeleteChore(id);
-            if (!deleted) return NotFound($"Chore med id '{id}' findes ikke.");
-            return Ok();
+            return NotFound($"Chore with id {id} not found");
         }
-        catch (PostgresException ex)
+        bool status = Repository.DeleteChore(id);
+        if (status)
         {
-            return BadRequest(ex.MessageText);
+            return NoContent();
         }
+        return BadRequest($"Unable to delete chore with id {id}");
     }
 }

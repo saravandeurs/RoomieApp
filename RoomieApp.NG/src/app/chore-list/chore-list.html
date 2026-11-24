@@ -53,7 +53,7 @@
 
     <mat-form-field>
       <mat-label>Points</mat-label>
-      <!-- Range validation: same 1-10 rule as the API and the database check constraint -->
+      <!-- Range validation: same 1-5 rule as the API and the database check constraint -->
       <input matInput name="points" type="number" [(ngModel)]="newChore.points"
              required [min]="minPoints" [max]="maxPoints" />
       <mat-hint>{{ minPoints }}-{{ maxPoints }}, how heavy the chore is</mat-hint>

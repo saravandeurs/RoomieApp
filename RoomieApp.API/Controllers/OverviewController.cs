@@ -10,25 +10,23 @@ namespace RoomieApp.API.Controllers;
 [Authorize]
 public class OverviewController : ControllerBase
 {
-    private readonly OverviewRepository _repository;
-
+    protected OverviewRepository Repository { get; }
     public OverviewController(OverviewRepository repository)
     {
-        _repository = repository;
+        Repository = repository;
     }
 
-    // GET: api/Overview                  -> alle opgaver med navne
-    // GET: api/Overview?status=Pending   -> kun dem der mangler at blive lavet
+    // All chores with names, e.g. GET api/Overview or GET api/Overview?status=Pending
     [HttpGet]
     public ActionResult<IEnumerable<ChoreAssignment>> GetAssignments([FromQuery] string? status)
     {
-        return Ok(_repository.GetAssignments(status));
+        return Ok(Repository.GetAssignments(status));
     }
 
-    // GET: api/Overview/summary  -> hvor mange opgaver hver roomie har klaret/mangler
+    // How many chores each roommate has completed, pending or overdue
     [HttpGet("summary")]
     public ActionResult<IEnumerable<TenantSummary>> GetSummary()
     {
-        return Ok(_repository.GetSummary());
+        return Ok(Repository.GetSummary());
     }
 }

@@ -21,8 +21,8 @@ create table chore
      room_name     varchar(150),
      frequency     varchar(20) check (frequency in ('Daily', 'Weekly', 'Monthly', 'Yearly')),
      -- How heavy the chore is. Used by "Generate next month" to share the work fairly.
-     -- Same range as the Angular form (1-10).
-     points        integer not null default 1 check (points between 1 and 10),
+     -- Same range as the Angular form (1-5).
+     points        integer not null default 1 check (points between 1 and 5),
      primary key (chore_ID)
     );
 
