@@ -11,7 +11,7 @@ public class TenantRepository : BaseRepository
 
     public List<Tenant> GetTenants()
     {
-        // "using" lukker forbindelsen automatisk (samme som try/finally + Close)
+        // "using" closes the connection automatically (same as try/finally + Close)
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = "select * from tenant order by tenant_id";
@@ -76,8 +76,8 @@ where tenant_id = @id";
         return DeleteData(dbConn, cmd);
     }
 
-    // Laver én række fra databasen om til et Tenant-objekt.
-    // Bemærk: PostgreSQL gemmer kolonnenavne med små bogstaver (moveInDate -> moveindate).
+    // Turns one row from the database into a Tenant object.
+    // Note: PostgreSQL stores column names in lowercase (moveInDate -> moveindate).
     private static Tenant ReadTenant(NpgsqlDataReader data)
     {
         return new Tenant

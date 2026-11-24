@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { from, concatMap } from 'rxjs';
 import { Schedule } from '../models/schedule';
@@ -29,11 +29,7 @@ import { MatSelectModule } from '@angular/material/select';
   styleUrl: './schedule-list.css'
 })
 export class ScheduleList implements OnInit {
-  private scheduleService = inject(ScheduleService);
-  private tenantService = inject(TenantService);
-  private choreService = inject(ChoreService);
-  private cdr = inject(ChangeDetectorRef);
-  private notification = inject(NotificationService);
+  constructor(private scheduleService: ScheduleService, private tenantService: TenantService, private choreService: ChoreService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   schedules: Schedule[] = [];
   tenants: Tenant[] = [];
@@ -65,7 +61,7 @@ export class ScheduleList implements OnInit {
       next: (tenants) => {
         this.tenants = tenants;
         tenants.forEach(t => this.tenantNames[t.tenantId] = t.name);
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => console.error(err)
     });
@@ -74,7 +70,7 @@ export class ScheduleList implements OnInit {
       next: (chores) => {
         this.chores = chores;
         chores.forEach(c => this.choreNames[c.choreId] = c.description);
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => console.error(err)
     });
@@ -88,12 +84,12 @@ export class ScheduleList implements OnInit {
       next: (schedules) => {
         this.schedules = schedules;
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.error = 'Could not load the schedule. Is the API running at http://localhost:5100?';
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });
@@ -163,7 +159,7 @@ export class ScheduleList implements OnInit {
       },
       error: (err) => {
         this.formError = typeof err.error === 'string' ? err.error : 'Could not save the assignment.';
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ChoreAssignment } from '../models/chore-assignment';
 import { OverviewService } from '../services/overview';
 
@@ -24,8 +24,7 @@ export interface TenantStats {
   styleUrl: './overview.css'
 })
 export class Overview implements OnInit {
-  private overviewService = inject(OverviewService);
-  private cdr = inject(ChangeDetectorRef);
+  constructor(private overviewService: OverviewService, private cdr: ChangeDetectorRef) { }
 
   stats: TenantStats[] = [];
   loading = true;
@@ -35,18 +34,18 @@ export class Overview implements OnInit {
     this.loadStats();
   }
 
-  // Henter ALLE opgaver (én API-kald) og regner statistikken ud pr. roomie
+  // Gets ALL chores (one API call) and calculates the statistics per roommate
   loadStats(): void {
     this.overviewService.getAssignments().subscribe({
       next: (all) => {
         this.stats = this.buildStats(all);
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.error = 'Could not load the overview. Is the API running at http://localhost:5100?';
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });
@@ -55,8 +54,8 @@ export class Overview implements OnInit {
   private buildStats(all: ChoreAssignment[]): TenantStats[] {
     const byTenant = new Map<string, ChoreAssignment[]>();
     for (const a of all) {
-      // Skip tasks whose roommate was deleted: the API returns "(ingen)" for them (left join)
-      if (a.tenantName === '(ingen)') {
+      // Skip tasks whose roommate was deleted: the API returns "(none)" for them (left join)
+      if (a.tenantName === '(none)') {
         continue;
       }
       const list = byTenant.get(a.tenantName) ?? [];

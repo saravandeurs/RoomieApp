@@ -17,7 +17,7 @@ public class ScheduleRepository : BaseRepository
         return ReadSchedules(dbConn, cmd);
     }
 
-    // Alle opgaver for én bestemt roomie, fx T001
+    // All chores for one roommate, e.g. T001
     public List<Schedule> GetSchedulesByTenant(string tenantId)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
@@ -73,7 +73,7 @@ where schedule_id = @id";
         return DeleteData(dbConn, cmd);
     }
 
-    // Skifter kun status på én opgave, fx til "Completed"
+    // Only changes the status of one chore, e.g. to "Completed"
     public bool SetStatus(string id, string status)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
@@ -84,11 +84,11 @@ where schedule_id = @id";
         return UpdateData(dbConn, cmd);
     }
 
-    // Insert og Update bruger de samme parametre, så de er samlet her
+    // Insert and Update use the same parameters, so they are collected here
     private static void AddScheduleParameters(NpgsqlCommand cmd, Schedule s)
     {
         cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, s.ScheduleId);
-        // Npgsql accepterer ikke C#'s null, så null skal sendes som DBNull.Value
+        // Npgsql does not accept C#'s null, so null must be sent as DBNull.Value
         cmd.Parameters.AddWithValue("@tenantid", NpgsqlDbType.Varchar, (object?)s.TenantId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@choreid", NpgsqlDbType.Varchar, (object?)s.ChoreId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@duedate", NpgsqlDbType.Date, s.DueDate);
@@ -111,7 +111,7 @@ where schedule_id = @id";
         return new Schedule
         {
             ScheduleId = (string)data["schedule_id"],
-            TenantId = data["tenant_id"] as string,   // bliver null hvis feltet er tomt i databasen
+            TenantId = data["tenant_id"] as string,   // becomes null if the field is empty in the database
             ChoreId = data["chore_id"] as string,
             DueDate = DateOnly.FromDateTime((DateTime)data["duedate"]),
             Status = data["status"] as string ?? ""

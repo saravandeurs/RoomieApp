@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { TenantCard } from '../tenant-card/tenant-card';
 import { Tenant } from '../models/tenant';
@@ -16,9 +16,7 @@ import { MatInputModule } from '@angular/material/input';
   styleUrl: './tenant-list.css'
 })
 export class TenantList implements OnInit {
-  private tenantService = inject(TenantService);
-  private cdr = inject(ChangeDetectorRef);
-  private notification = inject(NotificationService);
+  constructor(private tenantService: TenantService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   tenants: Tenant[] = [];
   loading = true;
@@ -37,12 +35,12 @@ export class TenantList implements OnInit {
       next: (tenants) => {
         this.tenants = tenants;
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.error = 'Could not load tenants. Is the API running at http://localhost:5100?';
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });
@@ -70,7 +68,7 @@ export class TenantList implements OnInit {
       },
       error: (err) => {
         this.formError = typeof err.error === 'string' ? err.error : 'Could not save the roommate.';
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });

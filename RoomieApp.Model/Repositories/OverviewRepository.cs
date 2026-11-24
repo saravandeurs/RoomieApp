@@ -9,13 +9,13 @@ public class OverviewRepository : BaseRepository
 {
     public OverviewRepository(IConfiguration configuration) : base(configuration) { }
 
-    // Alle opgaver med navne på roomie og opgave. Kan filtreres på status (fx "Pending").
+    // All chores with the roommate's and chore's names. Can be filtered by status (e.g. "Pending").
     public List<ChoreAssignment> GetAssignments(string? status)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
 
-        // "left join" så opgaver stadig vises, selvom roomien eller opgaven er slettet (null)
+        // "left join" so chores still show even if the roommate or chore was deleted (null)
         cmd.CommandText = @"
 select s.schedule_id,
        t.name        as tenant_name,
@@ -42,8 +42,8 @@ left join chore  c on s.chore_id  = c.chore_id";
             assignments.Add(new ChoreAssignment
             {
                 ScheduleId = (string)data["schedule_id"],
-                TenantName = data["tenant_name"] as string ?? "(ingen)",
-                ChoreDescription = data["chore_description"] as string ?? "(ingen)",
+                TenantName = data["tenant_name"] as string ?? "(none)",
+                ChoreDescription = data["chore_description"] as string ?? "(none)",
                 RoomName = data["room_name"] as string ?? "",
                 Frequency = data["frequency"] as string ?? "",
                 DueDate = DateOnly.FromDateTime((DateTime)data["duedate"]),
@@ -53,7 +53,7 @@ left join chore  c on s.chore_id  = c.chore_id";
         return assignments;
     }
 
-    // Tæller opgaver pr. roomie, sorteret så den flittigste står øverst
+    // Counts chores per roommate, sorted so the most active one is at the top
     public List<TenantSummary> GetSummary()
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);

@@ -19,8 +19,8 @@ public class BaseRepository
         return cmd.ExecuteReader();
     }
 
-    // De tre metoder herunder returnerer true, hvis mindst én række blev ændret.
-    // Så kan controlleren svare "404 Not Found", hvis id'et ikke fandtes.
+    // The three methods below return true if at least one row was changed.
+    // So the controller can answer "404 Not Found" if the id did not exist.
     protected bool InsertData(NpgsqlConnection conn, NpgsqlCommand cmd)
     {
         conn.Open();

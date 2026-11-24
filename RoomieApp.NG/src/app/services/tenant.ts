@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -8,8 +8,9 @@ import { Tenant } from '../models/tenant';
   providedIn: 'root'
 })
 export class TenantService {
-  private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/Tenant`;
+
+  constructor(private http: HttpClient) { }
 
   getTenants(): Observable<Tenant[]> {
     return this.http.get<Tenant[]>(this.baseUrl);

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { from, concatMap } from 'rxjs';
 import { ChoreCard } from '../chore-card/chore-card';
@@ -18,9 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
   styleUrl: './chore-list.css'
 })
 export class ChoreList implements OnInit {
-  private choreService = inject(ChoreService);
-  private cdr = inject(ChangeDetectorRef);
-  private notification = inject(NotificationService);
+  constructor(private choreService: ChoreService, private cdr: ChangeDetectorRef, private notification: NotificationService) { }
 
   chores: Chore[] = [];
   loading = true;
@@ -49,12 +47,12 @@ export class ChoreList implements OnInit {
         this.chores = chores;
         this.editedPoints = {};
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.error = 'Could not load chores. Is the API running at http://localhost:5100?';
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });
@@ -83,7 +81,7 @@ export class ChoreList implements OnInit {
       },
       error: (err) => {
         this.formError = typeof err.error === 'string' ? err.error : 'Could not save the chore.';
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         console.error(err);
       }
     });
@@ -131,11 +129,11 @@ export class ChoreList implements OnInit {
         delete this.editedPoints[chore.choreId];
         delete this.savingIds[chore.choreId];
         this.notification.showSuccess('Points saved');
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         delete this.savingIds[chore.choreId];
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
         this.notification.showError(`Could not save the points for "${chore.description}"`);
         console.error(err);
       }

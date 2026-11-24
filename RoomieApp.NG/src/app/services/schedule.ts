@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -8,8 +8,9 @@ import { Schedule } from '../models/schedule';
   providedIn: 'root'
 })
 export class ScheduleService {
-  private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/Schedule`;
+
+  constructor(private http: HttpClient) { }
 
   getSchedules(): Observable<Schedule[]> {
     return this.http.get<Schedule[]>(this.baseUrl);
