@@ -18,7 +18,23 @@ builder.Services.AddScoped<ScheduleRepository>();
 builder.Services.AddScoped<OverviewRepository>();
 
 // JWT authentication (Lecture 10, slide 15)
+// The signing key is never stored in the repository: locally it comes from User Secrets,
+// on a server it would come from an environment variable.
 var key = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrEmpty(key))
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        // Development only: create a random key for this run, so the app also starts without it.
+        // Tokens stop working when the API restarts, so you simply log in again.
+        key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+        builder.Configuration["Jwt:Key"] = key;
+    }
+    else
+    {
+        throw new InvalidOperationException("Jwt:Key is missing. Set it as an environment variable or with dotnet user-secrets.");
+    }
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>

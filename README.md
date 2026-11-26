@@ -61,6 +61,17 @@ dotnet user-secrets set "ConnectionStrings:RoomieDb" "Host=<host>;Port=5432;Data
 Replace the values in `<...>` with your own database details (in Supabase:
 **Connect → Session pooler**). Check that it was saved with `dotnet user-secrets list`.
 
+**JWT key (optional).** The key that signs login tokens is not in the repository either. When you
+run the app locally without one, the API creates a random key at start-up, so nothing needs to be
+set (you just log in again after a restart). To keep the same key between restarts, set your own:
+
+```bash
+dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
+```
+
+Outside development the API refuses to start without a key, which would then be set as an
+environment variable on the server.
+
 ### 3. Install and run
 
 ```bash
