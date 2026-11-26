@@ -10,7 +10,7 @@ public class OverviewRepository : BaseRepository
     public OverviewRepository(IConfiguration configuration) : base(configuration) { }
 
     // All chores with the roommate's and chore's names. Can be filtered by status (e.g. "Pending").
-    public List<ChoreAssignment> GetAssignments(string? status)
+    public virtual List<ChoreAssignment> GetAssignments(string? status)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -54,7 +54,7 @@ left join chore  c on s.chore_id  = c.chore_id";
     }
 
     // Counts chores per roommate, sorted so the most active one is at the top
-    public List<TenantSummary> GetSummary()
+    public virtual List<TenantSummary> GetSummary()
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();

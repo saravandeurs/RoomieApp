@@ -10,7 +10,7 @@ public class HouseholdRepository : BaseRepository
 {
     public HouseholdRepository(IConfiguration configuration) : base(configuration) { }
 
-    public List<Household> GetHouseholds()
+    public virtual List<Household> GetHouseholds()
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -25,7 +25,7 @@ public class HouseholdRepository : BaseRepository
         return households;
     }
 
-    public Household? GetHouseholdById(string id)
+    public virtual Household? GetHouseholdById(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();

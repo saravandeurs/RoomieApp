@@ -9,7 +9,7 @@ public class TenantRepository : BaseRepository
 {
     public TenantRepository(IConfiguration configuration) : base(configuration) { }
 
-    public List<Tenant> GetTenants()
+    public virtual List<Tenant> GetTenants()
     {
         // "using" closes the connection automatically (same as try/finally + Close)
         using var dbConn = new NpgsqlConnection(ConnectionString);
@@ -29,7 +29,7 @@ order by t.tenant_id";
         return tenants;
     }
 
-    public Tenant? GetTenantById(string id)
+    public virtual Tenant? GetTenantById(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -44,7 +44,7 @@ where t.tenant_id = @id";
         return data.Read() ? ReadTenant(data) : null;
     }
 
-    public bool InsertTenant(Tenant t)
+    public virtual bool InsertTenant(Tenant t)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -59,7 +59,7 @@ values (@id, @householdid, @name, @email, @moveindate)";
         return InsertData(dbConn, cmd);
     }
 
-    public bool UpdateTenant(Tenant t)
+    public virtual bool UpdateTenant(Tenant t)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -78,7 +78,7 @@ where tenant_id = @id";
         return UpdateData(dbConn, cmd);
     }
 
-    public bool DeleteTenant(string id)
+    public virtual bool DeleteTenant(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();

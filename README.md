@@ -91,7 +91,7 @@ running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
 
 ## Running the tests
 
-In total there are **37 tests**: 15 backend, 16 frontend and 6 end-to-end.
+In total there are **70 tests**: 48 backend, 16 frontend and 6 end-to-end.
 
 **Backend (xUnit + Moq).** From the root folder:
 
@@ -99,14 +99,17 @@ In total there are **37 tests**: 15 backend, 16 frontend and 6 end-to-end.
 dotnet test
 ```
 
-- **Unit tests** (9) cover `ChoreController` with a mocked repository: 200 / 400 / 404 / 204 responses
-  for get, create, update and delete, including the validation rules (points must be 1-5).
-- **Integration tests** (6, `ChoreApiIntegrationTests`) start the whole API in memory with
-  `WebApplicationFactory` and send real HTTP requests through to the database: login (401 without
-  a token or with a wrong password), reading chores,
-  404 for an unknown id, 400 for invalid points, and a create → read → delete round trip that
-  cleans up after itself. They need the connection string in User Secrets. To run only the unit
-  tests: `dotnet test --filter "Category!=Integration"`.
+- **Unit tests** (37) cover the chore, roommate, schedule, household and overview controllers with a mocked repository (Moq): 200 / 400 / 404 / 204
+  responses for get, create, update and delete, including the validation rules (chore points 1-5,
+  roommate name and email, household required, schedule status) and marking a chore as completed.
+- **Integration tests** (11, `ChoreApiIntegrationTests` and `RoomieApiIntegrationTests`) start the whole
+  API in memory with `WebApplicationFactory` and send real HTTP requests through to the database: login
+  (401 without a token or with a wrong password), 404 for an unknown id, 400 for invalid data or a
+  household that does not exist (foreign key), round trips for chores, roommates and schedules that
+  clean up after themselves, and the households and overview endpoints. They need the connection
+  string in User Secrets. To run only the unit tests: `dotnet test --filter "Category!=Integration"`.
+- **Code coverage** (Lecture 9 target: 70-80%): **86% of the lines** and 68% of the branches in the
+  API and Model projects. Measure it with `dotnet test --collect:"XPlat Code Coverage"`.
 
 **Frontend (Angular + Vitest).** From the `RoomieApp.NG` folder:
 

@@ -9,7 +9,7 @@ public class ScheduleRepository : BaseRepository
 {
     public ScheduleRepository(IConfiguration configuration) : base(configuration) { }
 
-    public List<Schedule> GetSchedules()
+    public virtual List<Schedule> GetSchedules()
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -18,7 +18,7 @@ public class ScheduleRepository : BaseRepository
     }
 
     // All chores for one roommate, e.g. T001
-    public List<Schedule> GetSchedulesByTenant(string tenantId)
+    public virtual List<Schedule> GetSchedulesByTenant(string tenantId)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -27,7 +27,7 @@ public class ScheduleRepository : BaseRepository
         return ReadSchedules(dbConn, cmd);
     }
 
-    public Schedule? GetScheduleById(string id)
+    public virtual Schedule? GetScheduleById(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -38,7 +38,7 @@ public class ScheduleRepository : BaseRepository
         return data.Read() ? ReadSchedule(data) : null;
     }
 
-    public bool InsertSchedule(Schedule s)
+    public virtual bool InsertSchedule(Schedule s)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -49,7 +49,7 @@ values (@id, @tenantid, @choreid, @duedate, @status)";
         return InsertData(dbConn, cmd);
     }
 
-    public bool UpdateSchedule(Schedule s)
+    public virtual bool UpdateSchedule(Schedule s)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -64,7 +64,7 @@ where schedule_id = @id";
         return UpdateData(dbConn, cmd);
     }
 
-    public bool DeleteSchedule(string id)
+    public virtual bool DeleteSchedule(string id)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
@@ -74,7 +74,7 @@ where schedule_id = @id";
     }
 
     // Only changes the status of one chore, e.g. to "Completed"
-    public bool SetStatus(string id, string status)
+    public virtual bool SetStatus(string id, string status)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
