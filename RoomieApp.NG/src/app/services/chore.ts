@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { Chore } from '../models/chore';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ChoreService {
-  private baseUrl = `${environment.apiUrl}/Chore`;
+  private baseUrl = 'http://localhost:5100/api/Chore';
 
   constructor(private http: HttpClient) { }
 

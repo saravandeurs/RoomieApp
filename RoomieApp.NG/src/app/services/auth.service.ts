@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
-import { environment } from '../../environments/environment';
 
 // Lecture 10, slides 21 and 34
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-    baseUrl = `${environment.apiUrl}/auth`;
+    baseUrl = 'http://localhost:5100/api/auth';
     private TOKEN_KEY = 'jwt_token';
     private loggedIn = new BehaviorSubject<boolean>(this.hasToken());
 

@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { Tenant } from '../models/tenant';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TenantService {
-  private baseUrl = `${environment.apiUrl}/Tenant`;
+  private baseUrl = 'http://localhost:5100/api/Tenant';
 
   constructor(private http: HttpClient) { }
 
