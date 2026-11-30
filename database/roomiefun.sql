@@ -81,17 +81,55 @@ insert into chore (chore_ID, description, room_name, frequency, points, househol
 ('C010', 'Water the plants',       'Living Room',  'Weekly',  1, 'H002');
 
 -- Schedule
+-- November 2026 is in the past (Completed or Overdue), December 2026 is upcoming (Pending).
+-- The roommates are deliberately different, so the overview shows several scenarios:
+--   Alice: reliable and ahead      Brian: falls behind (most overdue)
+--   Carla: average                 David: just started, everything on time so far
+--   Emma:  mostly on time, a few overdue
 insert into schedule (schedule_ID, tenant_ID, chore_ID, dueDate, status) values
-('S001', 'T001', 'C001', '2025-09-10', 'Completed'),
-('S002', 'T001', 'C002', '2025-09-14', 'Pending'),
-('S003', 'T002', 'C003', '2025-09-12', 'Overdue'),
-('S004', 'T002', 'C004', '2025-09-15', 'Pending'),
-('S005', 'T003', 'C001', '2025-09-11', 'Completed'),
-('S006', 'T003', 'C005', '2025-09-20', 'Pending'),
-('S007', 'T004', 'C008', '2025-09-13', 'Overdue'),
-('S008', 'T004', 'C009', '2025-09-15', 'Pending'),
-('S009', 'T005', 'C007', '2025-09-16', 'Pending'),
-('S010', 'T005', 'C010', '2025-09-09', 'Completed');
+-- Alice (H001)
+('S001', 'T001', 'C001', '2026-11-02', 'Completed'),
+('S002', 'T001', 'C002', '2026-11-05', 'Completed'),
+('S003', 'T001', 'C003', '2026-11-09', 'Completed'),
+('S004', 'T001', 'C001', '2026-11-14', 'Completed'),
+('S005', 'T001', 'C004', '2026-11-18', 'Completed'),
+('S006', 'T001', 'C002', '2026-11-24', 'Completed'),
+('S007', 'T001', 'C003', '2026-12-03', 'Pending'),
+('S008', 'T001', 'C006', '2026-12-15', 'Pending'),
+-- Brian (H001)
+('S009', 'T002', 'C003', '2026-11-03', 'Overdue'),
+('S010', 'T002', 'C004', '2026-11-06', 'Completed'),
+('S011', 'T002', 'C001', '2026-11-10', 'Overdue'),
+('S012', 'T002', 'C002', '2026-11-17', 'Overdue'),
+('S013', 'T002', 'C005', '2026-11-21', 'Completed'),
+('S014', 'T002', 'C004', '2026-11-26', 'Overdue'),
+('S015', 'T002', 'C001', '2026-12-02', 'Pending'),
+('S016', 'T002', 'C003', '2026-12-08', 'Pending'),
+-- Carla (H001)
+('S017', 'T003', 'C001', '2026-11-04', 'Completed'),
+('S018', 'T003', 'C005', '2026-11-08', 'Completed'),
+('S019', 'T003', 'C002', '2026-11-12', 'Completed'),
+('S020', 'T003', 'C004', '2026-11-19', 'Overdue'),
+('S021', 'T003', 'C003', '2026-11-25', 'Completed'),
+('S022', 'T003', 'C001', '2026-12-01', 'Pending'),
+('S023', 'T003', 'C002', '2026-12-10', 'Pending'),
+('S024', 'T003', 'C004', '2026-12-17', 'Pending'),
+-- David (H002)
+('S025', 'T004', 'C008', '2026-11-23', 'Completed'),
+('S026', 'T004', 'C007', '2026-12-01', 'Pending'),
+('S027', 'T004', 'C009', '2026-12-04', 'Pending'),
+('S028', 'T004', 'C010', '2026-12-09', 'Pending'),
+('S029', 'T004', 'C008', '2026-12-14', 'Pending'),
+('S030', 'T004', 'C007', '2026-12-18', 'Pending'),
+-- Emma (H002)
+('S031', 'T005', 'C007', '2026-11-02', 'Completed'),
+('S032', 'T005', 'C010', '2026-11-06', 'Completed'),
+('S033', 'T005', 'C009', '2026-11-11', 'Overdue'),
+('S034', 'T005', 'C008', '2026-11-13', 'Completed'),
+('S035', 'T005', 'C007', '2026-11-20', 'Completed'),
+('S036', 'T005', 'C010', '2026-11-24', 'Overdue'),
+('S037', 'T005', 'C009', '2026-11-27', 'Completed'),
+('S038', 'T005', 'C008', '2026-12-05', 'Pending');
 
 -- Users for login (Lecture 10, slide 10)
 -- pgcrypto gives us crypt() and gen_salt(), so passwords are stored hashed, never in plain text

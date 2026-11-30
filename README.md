@@ -44,7 +44,7 @@ Run `database/roomiefun.sql` against your PostgreSQL database
 (Supabase: **SQL Editor → New query → paste → Run**; pgAdmin: **Query Tool → open file → Run**).
 
 The script drops and recreates the tables `household`, `tenant`, `chore`, `schedule` and `users` and inserts
-test data (2 households, 5 tenants, 10 chores, 10 schedule entries and one admin user). Every roommate
+test data (2 households, 5 tenants, 10 chores, 38 schedule entries and one admin user). Every roommate
 and every chore belongs to a household, and "Generate next month" plans each household separately. The admin password is stored as a
 bcrypt hash with PostgreSQL's `pgcrypto` extension, never in plain text.
 
