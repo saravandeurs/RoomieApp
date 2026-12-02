@@ -203,7 +203,8 @@ export class ScheduleList implements OnInit {
       weeks.forEach((dueDate, i) => {
         const isLastWeek = i === weeks.length - 1;
 
-        // Weekly and daily chores every week, monthly chores only in the last week
+        // Weekly and daily chores every week, monthly chores only in the last week.
+        // A daily chore is given to one roommate for the whole week (e.g. the dishes all week).
         const dueThisWeek = chores.filter(c =>
           c.frequency === 'Weekly' ||
           c.frequency === 'Daily' ||
