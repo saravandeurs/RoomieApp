@@ -121,7 +121,7 @@ dotnet test
   clean up after themselves, and the households and overview endpoints. A test only deletes the row it
   created itself, using the id the database gave it. They need the connection string in User Secrets.
   To run only the unit tests: `dotnet test --filter "Category!=Integration"`.
-- **Code coverage** (Lecture 9 target: 70-80%): **86% of the lines** and 68% of the branches in the
+- **Code coverage** (Lecture 9 target: 70-80%): **84% of the lines** and 68% of the branches in the
   API and Model projects. Measure it with `dotnet test --collect:"XPlat Code Coverage"`.
 
 **Frontend (Angular + Vitest).** From the `RoomieApp.NG` folder:
