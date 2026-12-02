@@ -102,7 +102,7 @@ running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
 
 ## Running the tests
 
-In total there are **76 tests**: 54 backend, 16 frontend and 6 end-to-end.
+In total there are **77 tests**: 54 backend, 16 frontend and 7 end-to-end.
 
 **Backend (xUnit + Moq).** From the root folder:
 
@@ -136,7 +136,7 @@ are respected, points are shared fairly and households are never mixed).
 
 **End-to-end (Playwright).** A real browser clicks through the whole app (Angular → API →
 database): redirect to login, a wrong password, navigation and logout, form validation, adding and
-deleting a roommate, and generating next month's plan. Playwright starts the API and Angular itself if they are not already running.
+deleting a roommate, generating next month's plan, and saving that plan and checking after a reload that the saved chores match the preview (the test deletes them again). Playwright starts the API and Angular itself if they are not already running.
 From the `RoomieApp.NG` folder (first time: `npx playwright install chromium`):
 
 ```bash

@@ -93,3 +93,63 @@ test('"Generate next month" shows a plan for every roommate', async ({ page }) =
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('heading', { name: /Plan for/ })).toHaveCount(0);
 });
+
+// The most important journey: generate a plan, save it, reload the page and check that what was saved
+// is exactly what the preview showed. The test deletes the chores it saved again, so real data is kept.
+test('a generated plan is saved exactly as the preview showed it', async ({ page }) => {
+  test.setTimeout(120_000);
+  const api = 'http://localhost:5100/api';
+
+  await login(page);
+  // The API needs the same JWT token as the Angular app (Lecture 10)
+  const token = await page.evaluate(() => localStorage.getItem('jwt_token'));
+  const headers = { Authorization: `Bearer ${token}` };
+  const getJson = async (path: string) => (await page.request.get(`${api}/${path}`, { headers })).json();
+
+  // Remember which chores already exist, so we can find the new ones afterwards
+  const before: { scheduleId: string }[] = await getJson('Schedule');
+  const existingIds = new Set(before.map(s => s.scheduleId));
+  try {
+    await page.goto('/schedule');
+    await page.getByRole('button', { name: /Generate next month/ }).click();
+    await expect(page.locator('.preview-card').first()).toBeVisible();
+
+    // Read the preview as "roommate | chore | day/month", one line per planned chore
+    const previewKeys: string[] = [];
+    for (const card of await page.locator('.preview-card').all()) {
+      const tenantName = (await card.locator('strong').innerText()).trim();
+      for (const item of await card.locator('li:not(.meta)').all()) {
+        const choreName = (await item.locator('span').first().innerText()).trim();
+        const dayMonth = (await item.locator('.meta').innerText()).split('·')[0].trim();
+        previewKeys.push(`${tenantName} | ${choreName} | ${dayMonth}`);
+      }
+    }
+    expect(previewKeys.length).toBeGreaterThan(0);
+
+    // Save the plan and reload the page, so everything comes from the database again
+    await page.getByRole('button', { name: 'Save plan' }).click();
+    // The chores are saved one at a time, so this can take a while. When it is done, the plan closes.
+    await expect(page.getByRole('heading', { name: /Plan for/ })).toHaveCount(0, { timeout: 60_000 });
+    await page.reload();
+
+    // Find the chores the save created, and describe them the same way as the preview
+    const after: { scheduleId: string; tenantId: string; choreId: string; dueDate: string }[] = await getJson('Schedule');
+    const created = after.filter(s => !existingIds.has(s.scheduleId));
+
+    const tenants: { tenantId: string; name: string }[] = await getJson('Tenant');
+    const chores: { choreId: string; description: string }[] = await getJson('Chore');
+    const tenantName = (id: string) => tenants.find(t => t.tenantId === id)?.name ?? id;
+    const choreName = (id: string) => chores.find(c => c.choreId === id)?.description ?? id;
+    const savedKeys = created.map(s =>
+      `${tenantName(s.tenantId)} | ${choreName(s.choreId)} | ${s.dueDate.slice(8, 10)}/${s.dueDate.slice(5, 7)}`);
+
+    // The saved plan is the same as the preview: same chores, same roommates, same dates
+    expect(savedKeys.sort()).toEqual(previewKeys.sort());
+  } finally {
+    // Clean up: delete only the chores this test created (also if the test failed halfway through)
+    const now: { scheduleId: string }[] = await getJson('Schedule');
+    for (const s of now.filter(s => !existingIds.has(s.scheduleId))) {
+      await page.request.delete(`${api}/Schedule/${s.scheduleId}`, { headers });
+    }
+  }
+});
