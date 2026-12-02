@@ -78,7 +78,6 @@ export class ChoreList implements OnInit {
 
   openForm(): void {
     this.newChore = this.emptyChore();
-    this.newChore.choreId = this.nextId();
     this.newChore.householdId = this.householdFilter || (this.households.length ? this.households[0].householdId : '');
     this.formError = null;
     this.showForm = true;
@@ -217,12 +216,6 @@ export class ChoreList implements OnInit {
     delete this.editedPoints[deletedId];
     this.applyFiltersAndSort();
     this.cdr.markForCheck();
-  }
-
-  private nextId(): string {
-    const numbers = this.chores.map(c => parseInt(c.choreId.replace(/\D/g, ''), 10) || 0);
-    const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
-    return 'C' + String(next).padStart(3, '0');
   }
 
   private emptyChore(): Chore {

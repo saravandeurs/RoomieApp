@@ -44,19 +44,21 @@ where t.tenant_id = @id";
         return data.Read() ? ReadTenant(data) : null;
     }
 
-    public virtual bool InsertTenant(Tenant t)
+    // Returns the new id that the database created, or null if nothing was saved
+    public virtual string? InsertTenant(Tenant t)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
-insert into tenant (tenant_id, household_id, name, email, moveindate)
-values (@id, @householdid, @name, @email, @moveindate)";
+insert into tenant (household_id, name, email, moveindate)
+values (@householdid, @name, @email, @moveindate)
+returning tenant_id";
+        // tenant_id is left out: the database creates it (see roomiefun.sql)
         cmd.Parameters.AddWithValue("@householdid", NpgsqlDbType.Varchar, t.HouseholdId);
-        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, t.TenantId);
         cmd.Parameters.AddWithValue("@name", NpgsqlDbType.Varchar, t.Name);
         cmd.Parameters.AddWithValue("@email", NpgsqlDbType.Varchar, t.Email);
         cmd.Parameters.AddWithValue("@moveindate", NpgsqlDbType.Date, t.MoveInDate);
-        return InsertData(dbConn, cmd);
+        return InsertDataReturningId(dbConn, cmd);
     }
 
     public virtual bool UpdateTenant(Tenant t)

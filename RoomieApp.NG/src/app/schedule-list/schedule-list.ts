@@ -145,7 +145,6 @@ export class ScheduleList implements OnInit {
   openForm(): void {
     this.showGenerator = false;
     this.newSchedule = this.emptySchedule();
-    this.newSchedule.scheduleId = 'S' + String(this.highestIdNumber() + 1).padStart(3, '0');
     this.newSchedule.tenantId = this.selectedTenantId;
     this.formError = null;
     this.showForm = true;
@@ -269,9 +268,9 @@ export class ScheduleList implements OnInit {
       return;
     }
     this.saving = true;
-    let next = this.highestIdNumber() + 1;
+    // No scheduleId: the database creates it when the chore is saved
     const items: Schedule[] = this.preview.map(p => ({
-      scheduleId: 'S' + String(next++).padStart(3, '0'),
+      scheduleId: '',
       tenantId: p.tenantId,
       choreId: p.choreId,
       dueDate: p.dueDate,
@@ -315,11 +314,6 @@ export class ScheduleList implements OnInit {
       [list[i], list[j]] = [list[j], list[i]];
     }
     return list;
-  }
-
-  private highestIdNumber(): number {
-    const numbers = this.schedules.map(s => parseInt(s.scheduleId.replace(/\D/g, ''), 10) || 0);
-    return numbers.length ? Math.max(...numbers) : 0;
   }
 
   private emptySchedule(): Schedule {

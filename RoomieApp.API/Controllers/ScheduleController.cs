@@ -14,9 +14,14 @@ public class ScheduleController : ControllerBase
     private static readonly string[] Statuses = { "Pending", "Completed", "Overdue" };
 
     protected ScheduleRepository Repository { get; }
-    public ScheduleController(ScheduleRepository repository)
+    // Needed to check that the roommate and the chore belong to the same household
+    protected TenantRepository TenantRepository { get; }
+    protected ChoreRepository ChoreRepository { get; }
+    public ScheduleController(ScheduleRepository repository, TenantRepository tenantRepository, ChoreRepository choreRepository)
     {
         Repository = repository;
+        TenantRepository = tenantRepository;
+        ChoreRepository = choreRepository;
     }
 
     [HttpGet("{id}")]
@@ -44,7 +49,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Post([FromBody] Schedule schedule)
+    public ActionResult CreateSchedule([FromBody] Schedule schedule)
     {
         if (schedule == null)
         {
@@ -54,12 +59,29 @@ public class ScheduleController : ControllerBase
         {
             return BadRequest("Status must be Pending, Completed or Overdue");
         }
+        // The API must enforce the same household rule as the Angular app,
+        // because the API can also be called without the frontend (e.g. Postman or PowerShell)
+        if (schedule.TenantId != null && schedule.ChoreId != null)
+        {
+            Tenant? tenant = TenantRepository.GetTenantById(schedule.TenantId);
+            Chore? chore = ChoreRepository.GetChoreById(schedule.ChoreId);
+            if (tenant == null || chore == null)
+            {
+                return BadRequest("Roommate or chore does not exist");
+            }
+            if (tenant.HouseholdId != chore.HouseholdId)
+            {
+                return BadRequest("Roommate and chore must belong to the same household");
+            }
+        }
         try
         {
-            bool status = Repository.InsertSchedule(schedule);
-            if (status)
+            string? newId = Repository.InsertSchedule(schedule);
+            if (newId != null)
             {
-                return Ok();
+                // Send the saved schedule back, so the caller knows which id the database gave it
+                schedule.ScheduleId = newId;
+                return Ok(schedule);
             }
             return BadRequest();
         }
@@ -76,6 +98,25 @@ public class ScheduleController : ControllerBase
         if (schedule == null)
         {
             return BadRequest("Schedule info not correct");
+        }
+        if (!Statuses.Contains(schedule.Status))
+        {
+            return BadRequest("Status must be Pending, Completed or Overdue");
+        }
+        // The API must enforce the same household rule as the Angular app,
+        // because the API can also be called without the frontend (e.g. Postman or PowerShell)
+        if (schedule.TenantId != null && schedule.ChoreId != null)
+        {
+            Tenant? tenant = TenantRepository.GetTenantById(schedule.TenantId);
+            Chore? chore = ChoreRepository.GetChoreById(schedule.ChoreId);
+            if (tenant == null || chore == null)
+            {
+                return BadRequest("Roommate or chore does not exist");
+            }
+            if (tenant.HouseholdId != chore.HouseholdId)
+            {
+                return BadRequest("Roommate and chore must belong to the same household");
+            }
         }
         Schedule? existingSchedule = Repository.GetScheduleById(schedule.ScheduleId);
         if (existingSchedule == null)

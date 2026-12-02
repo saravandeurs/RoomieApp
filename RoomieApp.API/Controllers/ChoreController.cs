@@ -37,7 +37,7 @@ public class ChoreController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Post([FromBody] Chore chore)
+    public ActionResult CreateChore([FromBody] Chore chore)
     {
         if (chore == null)
         {
@@ -58,10 +58,12 @@ public class ChoreController : ControllerBase
         }
         try
         {
-            bool status = Repository.InsertChore(chore);
-            if (status)
+            string? newId = Repository.InsertChore(chore);
+            if (newId != null)
             {
-                return Ok();
+                // Send the saved chore back, so the caller knows which id the database gave it
+                chore.ChoreId = newId;
+                return Ok(chore);
             }
             return BadRequest();
         }
@@ -82,6 +84,15 @@ public class ChoreController : ControllerBase
         if (chore.Points < 1 || chore.Points > 5)
         {
             return BadRequest("Points must be between 1 and 5");
+        }
+        // Same rules as when a chore is created
+        if (!Frequencies.Contains(chore.Frequency))
+        {
+            return BadRequest("Frequency must be Daily, Weekly, Monthly or Yearly");
+        }
+        if (string.IsNullOrEmpty(chore.HouseholdId))
+        {
+            return BadRequest("Household is required");
         }
         Chore? existingChore = Repository.GetChoreById(chore.ChoreId);
         if (existingChore == null)

@@ -52,36 +52,47 @@ public class ChoreControllerTests
     }
 
     [Fact]
-    public void Post_ReturnsBadRequest_WhenChoreIsNull()
+    public void CreateChore_ReturnsBadRequest_WhenChoreIsNull()
     {
-        var result = _controller.Post(null!);
+        var result = _controller.CreateChore(null!);
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public void Post_ReturnsBadRequest_WhenPointsAreOutOfRange()
+    public void CreateChore_ReturnsBadRequest_WhenPointsAreOutOfRange()
     {
         var chore = new Chore { ChoreId = "C007", Frequency = "Weekly", Points = 6 };
-        var result = _controller.Post(chore);
+        var result = _controller.CreateChore(chore);
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public void Post_ReturnsOk_WhenInsertSucceeds()
+    public void CreateChore_ReturnsOk_WhenInsertSucceeds()
     {
         var chore = new Chore { ChoreId = "C007", Frequency = "Weekly", Points = 3, HouseholdId = "H001" };
-        _repoMock.Setup(r => r.InsertChore(chore)).Returns(true);
-        var result = _controller.Post(chore);
-        Assert.IsType<OkResult>(result);
+        _repoMock.Setup(r => r.InsertChore(chore)).Returns("C011");
+        var result = _controller.CreateChore(chore);
+        // The new id from the database is sent back to the caller
+        var ok = Assert.IsType<OkObjectResult>(result);
+        Assert.Equal("C011", ((Chore)ok.Value!).ChoreId);
     }
 
     [Fact]
     public void UpdateChore_ReturnsNotFound_WhenChoreDoesNotExist()
     {
-        var chore = new Chore { ChoreId = "C001", Points = 2 };
+        var chore = new Chore { ChoreId = "C001", Frequency = "Daily", Points = 2, HouseholdId = "H001" };
         _repoMock.Setup(r => r.GetChoreById("C001")).Returns((Chore?)null);
         var result = _controller.UpdateChore(chore);
         Assert.IsType<NotFoundObjectResult>(result);
+    }
+
+    [Fact]
+    public void UpdateChore_ReturnsBadRequest_WhenFrequencyIsNotAllowed()
+    {
+        var chore = new Chore { ChoreId = "C001", Frequency = "Sometimes", Points = 2, HouseholdId = "H001" };
+        var result = _controller.UpdateChore(chore);
+        Assert.IsType<BadRequestObjectResult>(result);
+        _repoMock.Verify(r => r.UpdateChore(It.IsAny<Chore>()), Times.Never);
     }
 
     [Fact]

@@ -80,11 +80,6 @@
   <!-- Angular Material form fields (L8) + template-driven validation (L7) -->
   <form class="add-form" #scheduleForm="ngForm" (ngSubmit)="addSchedule(scheduleForm)">
     <mat-form-field>
-      <mat-label>Id</mat-label>
-      <input matInput name="scheduleId" [(ngModel)]="newSchedule.scheduleId" readonly />
-    </mat-form-field>
-
-    <mat-form-field>
       <mat-label>Roommate</mat-label>
       <!-- required: nothing chosen (null) counts as empty -->
       <mat-select name="tenantId" [(ngModel)]="newSchedule.tenantId" (ngModelChange)="newSchedule.choreId = null" required>

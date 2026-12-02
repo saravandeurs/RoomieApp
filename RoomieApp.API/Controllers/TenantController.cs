@@ -35,7 +35,7 @@ public class TenantController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult Post([FromBody] Tenant tenant)
+    public ActionResult CreateTenant([FromBody] Tenant tenant)
     {
         if (tenant == null)
         {
@@ -55,10 +55,12 @@ public class TenantController : ControllerBase
         }
         try
         {
-            bool status = Repository.InsertTenant(tenant);
-            if (status)
+            string? newId = Repository.InsertTenant(tenant);
+            if (newId != null)
             {
-                return Ok();
+                // Send the saved tenant back, so the caller knows which id the database gave it
+                tenant.TenantId = newId;
+                return Ok(tenant);
             }
             return BadRequest();
         }
@@ -76,10 +78,29 @@ public class TenantController : ControllerBase
         {
             return BadRequest("Tenant info not correct");
         }
+        // Same rules as when a roommate is created
+        if (tenant.Name.Length < 2)
+        {
+            return BadRequest("Name must be at least 2 characters");
+        }
+        if (!tenant.Email.Contains('@'))
+        {
+            return BadRequest("Email is not valid");
+        }
+        if (string.IsNullOrEmpty(tenant.HouseholdId))
+        {
+            return BadRequest("Household is required");
+        }
         Tenant? existingTenant = Repository.GetTenantById(tenant.TenantId);
         if (existingTenant == null)
         {
             return NotFound($"Tenant with id {tenant.TenantId} not found");
+        }
+        // You do not switch household, you leave one: leaving = deleting the roommate,
+        // which makes their open chores unassigned (on delete set null in the database)
+        if (existingTenant.HouseholdId != tenant.HouseholdId)
+        {
+            return BadRequest("A roommate cannot change household. Delete the roommate and add them to the new household.");
         }
         bool status = Repository.UpdateTenant(tenant);
         if (status)

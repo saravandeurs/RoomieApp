@@ -6,7 +6,8 @@ using RoomieApp.Model.Entities;
 
 // Integration tests for roommates, schedules, households and the overview (Lecture 9, slides 14-15).
 // Same setup as ChoreApiIntegrationTests: the whole API runs in memory against the real database,
-// so the repositories and the SQL are tested too. Every test that writes data deletes it again.
+// so the repositories and the SQL are tested too. Every test that writes data deletes only the row
+// it created itself, using the id the database gave it, so it never touches anyone else's data.
 [Trait("Category", "Integration")]
 public class RoomieApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -35,31 +36,40 @@ public class RoomieApiIntegrationTests : IClassFixture<WebApplicationFactory<Pro
         await LoginAsAdminAsync();
 
         // Arrange
-        var tenant = new Tenant { TenantId = "T999", Name = "Integration Test", Email = "test@roomie.dk", HouseholdId = "H001", MoveInDate = new DateOnly(2026, 1, 1) };
+        // No id: the database creates it
+        var tenant = new Tenant { Name = "Integration Test", Email = "test@roomie.dk", HouseholdId = "H001", MoveInDate = new DateOnly(2026, 1, 1) };
+        string? newId = null;
 
         try
         {
             // Act: create, then read back
             var created = await _client.PostAsJsonAsync("/api/tenant", tenant);
             Assert.Equal(HttpStatusCode.OK, created.StatusCode);
-            var saved = await _client.GetFromJsonAsync<Tenant>("/api/tenant/T999");
+            newId = (await created.Content.ReadFromJsonAsync<Tenant>())!.TenantId;
+            Assert.False(string.IsNullOrEmpty(newId));
+            var saved = await _client.GetFromJsonAsync<Tenant>($"/api/tenant/{newId}");
             Assert.NotNull(saved);
             Assert.Equal("H001", saved.HouseholdId);
             Assert.False(string.IsNullOrEmpty(saved.HouseholdName));   // the join with household works
 
             // Act: update the name
+            tenant.TenantId = newId;
             tenant.Name = "Integration Test Updated";
             var updated = await _client.PutAsJsonAsync("/api/tenant", tenant);
             Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
-            var afterUpdate = await _client.GetFromJsonAsync<Tenant>("/api/tenant/T999");
+            var afterUpdate = await _client.GetFromJsonAsync<Tenant>($"/api/tenant/{newId}");
             Assert.Equal("Integration Test Updated", afterUpdate!.Name);
         }
         finally
         {
-            await _client.DeleteAsync("/api/tenant/T999");
+            // Only clean up if the create really succeeded, so we never delete someone else's row
+            if (newId != null)
+            {
+                await _client.DeleteAsync($"/api/tenant/{newId}");
+            }
         }
 
-        var afterDelete = await _client.GetAsync("/api/tenant/T999");
+        var afterDelete = await _client.GetAsync($"/api/tenant/{newId}");
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
 
@@ -69,7 +79,7 @@ public class RoomieApiIntegrationTests : IClassFixture<WebApplicationFactory<Pro
         await LoginAsAdminAsync();
 
         // Passes the controller's if-checks, but the database's foreign key rejects it
-        var tenant = new Tenant { TenantId = "T998", Name = "No Home", Email = "nohome@roomie.dk", HouseholdId = "H999", MoveInDate = new DateOnly(2026, 1, 1) };
+        var tenant = new Tenant { Name = "No Home", Email = "nohome@roomie.dk", HouseholdId = "H999", MoveInDate = new DateOnly(2026, 1, 1) };
 
         var response = await _client.PostAsJsonAsync("/api/tenant", tenant);
 
@@ -84,29 +94,35 @@ public class RoomieApiIntegrationTests : IClassFixture<WebApplicationFactory<Pro
         await LoginAsAdminAsync();
 
         // Arrange: uses roommate T001 and chore C001 from database/roomiefun.sql
-        var schedule = new Schedule { ScheduleId = "S999", TenantId = "T001", ChoreId = "C001", DueDate = new DateOnly(2026, 12, 31), Status = "Pending" };
+        var schedule = new Schedule { TenantId = "T001", ChoreId = "C001", DueDate = new DateOnly(2026, 12, 31), Status = "Pending" };
+        string? newId = null;
 
         try
         {
             var created = await _client.PostAsJsonAsync("/api/schedule", schedule);
             Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+            newId = (await created.Content.ReadFromJsonAsync<Schedule>())!.ScheduleId;
+            Assert.False(string.IsNullOrEmpty(newId));
 
             // The roommate's list now contains the new chore
             var forTenant = await _client.GetFromJsonAsync<List<Schedule>>("/api/schedule/tenant/T001");
-            Assert.Contains(forTenant!, s => s.ScheduleId == "S999");
+            Assert.Contains(forTenant!, s => s.ScheduleId == newId);
 
             // Act: mark it as done
-            var completed = await _client.PutAsync("/api/schedule/S999/complete", null);
+            var completed = await _client.PutAsync($"/api/schedule/{newId}/complete", null);
             Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
-            var saved = await _client.GetFromJsonAsync<Schedule>("/api/schedule/S999");
+            var saved = await _client.GetFromJsonAsync<Schedule>($"/api/schedule/{newId}");
             Assert.Equal("Completed", saved!.Status);
         }
         finally
         {
-            await _client.DeleteAsync("/api/schedule/S999");
+            if (newId != null)
+            {
+                await _client.DeleteAsync($"/api/schedule/{newId}");
+            }
         }
 
-        var afterDelete = await _client.GetAsync("/api/schedule/S999");
+        var afterDelete = await _client.GetAsync($"/api/schedule/{newId}");
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
 

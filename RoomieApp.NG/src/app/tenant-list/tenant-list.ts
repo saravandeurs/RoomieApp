@@ -65,7 +65,6 @@ export class TenantList implements OnInit {
 
   openForm(): void {
     this.newTenant = this.emptyTenant();
-    this.newTenant.tenantId = this.nextId();
     this.newTenant.householdId = this.householdFilter || (this.households.length ? this.households[0].householdId : '');
     this.formError = null;
     this.showForm = true;
@@ -127,12 +126,6 @@ export class TenantList implements OnInit {
     this.tenants = this.tenants.filter(tenant => tenant.tenantId !== deletedId);
     this.applyFiltersAndSort();
     this.cdr.markForCheck();
-  }
-
-  private nextId(): string {
-    const numbers = this.tenants.map(t => parseInt(t.tenantId.replace(/\D/g, ''), 10) || 0);
-    const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
-    return 'T' + String(next).padStart(3, '0');
   }
 
   private emptyTenant(): Tenant {

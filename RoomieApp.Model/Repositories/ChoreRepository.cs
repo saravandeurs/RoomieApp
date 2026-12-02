@@ -43,20 +43,22 @@ where c.chore_id = @id";
         return data.Read() ? ReadChore(data) : null;
     }
 
-    public virtual bool InsertChore(Chore c)
+    // Returns the new id that the database created, or null if nothing was saved
+    public virtual string? InsertChore(Chore c)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
-insert into chore (chore_id, description, room_name, frequency, points, household_id)
-values (@id, @description, @roomname, @frequency, @points, @householdid)";
+insert into chore (description, room_name, frequency, points, household_id)
+values (@description, @roomname, @frequency, @points, @householdid)
+returning chore_id";
+        // chore_id is left out: the database creates it (see roomiefun.sql)
         cmd.Parameters.AddWithValue("@householdid", NpgsqlDbType.Varchar, c.HouseholdId);
-        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, c.ChoreId);
         cmd.Parameters.AddWithValue("@description", NpgsqlDbType.Varchar, c.Description);
         cmd.Parameters.AddWithValue("@roomname", NpgsqlDbType.Varchar, c.RoomName);
         cmd.Parameters.AddWithValue("@frequency", NpgsqlDbType.Varchar, c.Frequency);
         cmd.Parameters.AddWithValue("@points", NpgsqlDbType.Integer, c.Points);
-        return InsertData(dbConn, cmd);
+        return InsertDataReturningId(dbConn, cmd);
     }
 
     public virtual bool UpdateChore(Chore c)

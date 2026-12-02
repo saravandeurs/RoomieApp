@@ -27,6 +27,14 @@ public class BaseRepository
         return cmd.ExecuteNonQuery() > 0;
     }
 
+    // Used when the database creates the id itself: the insert ends with "returning <id column>",
+    // so we get the new id back (or null if nothing was inserted)
+    protected string? InsertDataReturningId(NpgsqlConnection conn, NpgsqlCommand cmd)
+    {
+        conn.Open();
+        return cmd.ExecuteScalar() as string;
+    }
+
     protected bool UpdateData(NpgsqlConnection conn, NpgsqlCommand cmd)
     {
         conn.Open();

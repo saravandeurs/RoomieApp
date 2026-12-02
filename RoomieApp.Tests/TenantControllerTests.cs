@@ -53,46 +53,47 @@ public class TenantControllerTests
     }
 
     [Fact]
-    public void Post_ReturnsBadRequest_WhenTenantIsNull()
+    public void CreateTenant_ReturnsBadRequest_WhenTenantIsNull()
     {
-        var result = _controller.Post(null!);
+        var result = _controller.CreateTenant(null!);
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public void Post_ReturnsBadRequest_WhenNameIsTooShort()
+    public void CreateTenant_ReturnsBadRequest_WhenNameIsTooShort()
     {
         var tenant = ValidTenant();
         tenant.Name = "E";
-        var result = _controller.Post(tenant);
+        var result = _controller.CreateTenant(tenant);
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public void Post_ReturnsBadRequest_WhenEmailHasNoAt()
+    public void CreateTenant_ReturnsBadRequest_WhenEmailHasNoAt()
     {
         var tenant = ValidTenant();
         tenant.Email = "emma.mail.dk";
-        var result = _controller.Post(tenant);
+        var result = _controller.CreateTenant(tenant);
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public void Post_ReturnsBadRequest_WhenHouseholdIsMissing()
+    public void CreateTenant_ReturnsBadRequest_WhenHouseholdIsMissing()
     {
         var tenant = ValidTenant();
         tenant.HouseholdId = "";
-        var result = _controller.Post(tenant);
+        var result = _controller.CreateTenant(tenant);
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public void Post_ReturnsOk_WhenInsertSucceeds()
+    public void CreateTenant_ReturnsOk_WhenInsertSucceeds()
     {
         var tenant = ValidTenant();
-        _repoMock.Setup(r => r.InsertTenant(tenant)).Returns(true);
-        var result = _controller.Post(tenant);
-        Assert.IsType<OkResult>(result);
+        _repoMock.Setup(r => r.InsertTenant(tenant)).Returns("T006");
+        var result = _controller.CreateTenant(tenant);
+        var ok = Assert.IsType<OkObjectResult>(result);
+        Assert.Equal("T006", ((Tenant)ok.Value!).TenantId);
     }
 
     [Fact]
@@ -101,6 +102,28 @@ public class TenantControllerTests
         _repoMock.Setup(r => r.GetTenantById("T006")).Returns((Tenant?)null);
         var result = _controller.UpdateTenant(ValidTenant());
         Assert.IsType<NotFoundObjectResult>(result);
+    }
+
+    [Fact]
+    public void UpdateTenant_ReturnsBadRequest_WhenNameIsTooShort()
+    {
+        var tenant = ValidTenant();
+        tenant.Name = "A";
+        var result = _controller.UpdateTenant(tenant);
+        Assert.IsType<BadRequestObjectResult>(result);
+        _repoMock.Verify(r => r.UpdateTenant(It.IsAny<Tenant>()), Times.Never);
+    }
+
+    [Fact]
+    public void UpdateTenant_ReturnsBadRequest_WhenHouseholdIsChanged()
+    {
+        // Emma lives in H001 in the database, but the request tries to move her to H002
+        _repoMock.Setup(r => r.GetTenantById("T006")).Returns(ValidTenant());
+        var moved = ValidTenant();
+        moved.HouseholdId = "H002";
+        var result = _controller.UpdateTenant(moved);
+        Assert.IsType<BadRequestObjectResult>(result);
+        _repoMock.Verify(r => r.UpdateTenant(It.IsAny<Tenant>()), Times.Never);
     }
 
     [Fact]

@@ -13,11 +13,6 @@
        <mat-error> is shown automatically when a field is invalid and touched. -->
   <form class="add-form" #tenantForm="ngForm" (ngSubmit)="addTenant(tenantForm)">
     <mat-form-field>
-      <mat-label>Id</mat-label>
-      <input matInput name="tenantId" [(ngModel)]="newTenant.tenantId" readonly />
-    </mat-form-field>
-
-    <mat-form-field>
       <mat-label>Household</mat-label>
       <mat-select name="householdId" [(ngModel)]="newTenant.householdId" required>
         @for (h of households; track h.householdId) {

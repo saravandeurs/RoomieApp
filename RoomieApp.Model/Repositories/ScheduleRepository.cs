@@ -38,15 +38,18 @@ public class ScheduleRepository : BaseRepository
         return data.Read() ? ReadSchedule(data) : null;
     }
 
-    public virtual bool InsertSchedule(Schedule s)
+    // Returns the new id that the database created, or null if nothing was saved
+    public virtual string? InsertSchedule(Schedule s)
     {
         using var dbConn = new NpgsqlConnection(ConnectionString);
         var cmd = dbConn.CreateCommand();
         cmd.CommandText = @"
-insert into schedule (schedule_id, tenant_id, chore_id, duedate, status)
-values (@id, @tenantid, @choreid, @duedate, @status)";
+insert into schedule (tenant_id, chore_id, duedate, status)
+values (@tenantid, @choreid, @duedate, @status)
+returning schedule_id";
+        // schedule_id is left out: the database creates it (see roomiefun.sql)
         AddScheduleParameters(cmd, s);
-        return InsertData(dbConn, cmd);
+        return InsertDataReturningId(dbConn, cmd);
     }
 
     public virtual bool UpdateSchedule(Schedule s)
@@ -61,6 +64,7 @@ update schedule set
     status = @status
 where schedule_id = @id";
         AddScheduleParameters(cmd, s);
+        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, s.ScheduleId);
         return UpdateData(dbConn, cmd);
     }
 
@@ -84,10 +88,10 @@ where schedule_id = @id";
         return UpdateData(dbConn, cmd);
     }
 
-    // Insert and Update use the same parameters, so they are collected here
+    // Insert and Update use the same parameters, so they are collected here.
+    // The id is not included, because Insert does not send it (the database creates it).
     private static void AddScheduleParameters(NpgsqlCommand cmd, Schedule s)
     {
-        cmd.Parameters.AddWithValue("@id", NpgsqlDbType.Varchar, s.ScheduleId);
         // Npgsql does not accept C#'s null, so null must be sent as DBNull.Value
         cmd.Parameters.AddWithValue("@tenantid", NpgsqlDbType.Varchar, (object?)s.TenantId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@choreid", NpgsqlDbType.Varchar, (object?)s.ChoreId ?? DBNull.Value);

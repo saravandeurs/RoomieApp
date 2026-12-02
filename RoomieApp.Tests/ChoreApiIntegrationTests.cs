@@ -91,7 +91,7 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
         // Same test as we did by hand in Swagger: [ApiController] + the data annotations
         // reject it with 400 before the controller (and the database) is ever reached.
         // Arrange
-        var invalid = new Chore { ChoreId = "C998", Description = "Test", RoomName = "Kitchen", Frequency = "Weekly", Points = 99 };
+        var invalid = new Chore { Description = "Test", RoomName = "Kitchen", Frequency = "Weekly", Points = 99 };
 
         // Act
         var response = await _client.PostAsJsonAsync("/api/chore", invalid);
@@ -107,28 +107,35 @@ public class ChoreApiIntegrationTests : IClassFixture<WebApplicationFactory<Prog
 
         // A full round trip through the real database. It cleans up after itself.
         // Arrange
-        var chore = new Chore { ChoreId = "C999", Description = "Integration test chore", RoomName = "Test room", Frequency = "Weekly", Points = 3, HouseholdId = "H001" };
+        var chore = new Chore { Description = "Integration test chore", RoomName = "Test room", Frequency = "Weekly", Points = 3, HouseholdId = "H001" };
+
+        string? newId = null;
 
         try
         {
             // Act: create
             var created = await _client.PostAsJsonAsync("/api/chore", chore);
             Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+            newId = (await created.Content.ReadFromJsonAsync<Chore>())!.ChoreId;
+            Assert.False(string.IsNullOrEmpty(newId));
 
             // Assert: read it back from the database
-            var saved = await _client.GetFromJsonAsync<Chore>("/api/chore/C999");
+            var saved = await _client.GetFromJsonAsync<Chore>($"/api/chore/{newId}");
             Assert.NotNull(saved);
             Assert.Equal("Integration test chore", saved.Description);
             Assert.Equal(3, saved.Points);
         }
         finally
         {
-            // Delete, even if an assert above failed, so the test chore never stays in the database
-            await _client.DeleteAsync("/api/chore/C999");
+            // Delete, even if an assert above failed, but only the chore this test created itself
+            if (newId != null)
+            {
+                await _client.DeleteAsync($"/api/chore/{newId}");
+            }
         }
 
         // It is really gone
-        var afterDelete = await _client.GetAsync("/api/chore/C999");
+        var afterDelete = await _client.GetAsync($"/api/chore/{newId}");
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
 }

@@ -21,11 +21,6 @@
   <!-- Angular Material form fields (L8) + template-driven validation (L7) -->
   <form class="add-form" #choreForm="ngForm" (ngSubmit)="addChore(choreForm)">
     <mat-form-field>
-      <mat-label>Id</mat-label>
-      <input matInput name="choreId" [(ngModel)]="newChore.choreId" readonly />
-    </mat-form-field>
-
-    <mat-form-field>
       <mat-label>Household</mat-label>
       <mat-select name="householdId" [(ngModel)]="newChore.householdId" required>
         @for (h of households; track h.householdId) {

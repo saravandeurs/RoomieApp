@@ -102,7 +102,7 @@ running: `lsof -ti tcp:4200 | xargs kill` and `lsof -ti tcp:5100 | xargs kill`.
 
 ## Running the tests
 
-In total there are **70 tests**: 48 backend, 16 frontend and 6 end-to-end.
+In total there are **76 tests**: 54 backend, 16 frontend and 6 end-to-end.
 
 **Backend (xUnit + Moq).** From the root folder:
 
@@ -110,15 +110,17 @@ In total there are **70 tests**: 48 backend, 16 frontend and 6 end-to-end.
 dotnet test
 ```
 
-- **Unit tests** (37) cover the chore, roommate, schedule, household and overview controllers with a mocked repository (Moq): 200 / 400 / 404 / 204
+- **Unit tests** (43) cover the chore, roommate, schedule, household and overview controllers with a mocked repository (Moq): 200 / 400 / 404 / 204
   responses for get, create, update and delete, including the validation rules (chore points 1-5,
-  roommate name and email, household required, schedule status) and marking a chore as completed.
+  roommate name and email, household required, schedule status, roommate and chore in the same household,
+  a roommate cannot change household) on both create and update, and marking a chore as completed.
 - **Integration tests** (11, `ChoreApiIntegrationTests` and `RoomieApiIntegrationTests`) start the whole
   API in memory with `WebApplicationFactory` and send real HTTP requests through to the database: login
   (401 without a token or with a wrong password), 404 for an unknown id, 400 for invalid data or a
   household that does not exist (foreign key), round trips for chores, roommates and schedules that
-  clean up after themselves, and the households and overview endpoints. They need the connection
-  string in User Secrets. To run only the unit tests: `dotnet test --filter "Category!=Integration"`.
+  clean up after themselves, and the households and overview endpoints. A test only deletes the row it
+  created itself, using the id the database gave it. They need the connection string in User Secrets.
+  To run only the unit tests: `dotnet test --filter "Category!=Integration"`.
 - **Code coverage** (Lecture 9 target: 70-80%): **86% of the lines** and 68% of the branches in the
   API and Model projects. Measure it with `dotnet test --collect:"XPlat Code Coverage"`.
 
