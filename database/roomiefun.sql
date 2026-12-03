@@ -138,17 +138,18 @@ insert into schedule (schedule_ID, tenant_ID, chore_ID, dueDate, status) values
 -- From here on the database creates the ids itself, so the Angular app does not have to.
 -- (If two people had the page open, they could both pick the same "next" id and the insert would fail.)
 -- This must come after the test data above: each sequence continues from the highest seeded number.
+-- lpad gives the same format as the test data: T006, C011, S039 (not T6).
 create sequence tenant_id_seq;
 select setval('tenant_id_seq', (select max(substring(tenant_ID from 2)::int) from tenant));
-alter table tenant alter column tenant_ID set default ('T' || nextval('tenant_id_seq')::text);
+alter table tenant alter column tenant_ID set default ('T' || lpad(nextval('tenant_id_seq')::text, 3, '0'));
 
 create sequence chore_id_seq;
 select setval('chore_id_seq', (select max(substring(chore_ID from 2)::int) from chore));
-alter table chore alter column chore_ID set default ('C' || nextval('chore_id_seq')::text);
+alter table chore alter column chore_ID set default ('C' || lpad(nextval('chore_id_seq')::text, 3, '0'));
 
 create sequence schedule_id_seq;
 select setval('schedule_id_seq', (select max(substring(schedule_ID from 2)::int) from schedule));
-alter table schedule alter column schedule_ID set default ('S' || nextval('schedule_id_seq')::text);
+alter table schedule alter column schedule_ID set default ('S' || lpad(nextval('schedule_id_seq')::text, 3, '0'));
 
 -- Users for login (Lecture 10, slide 10)
 -- pgcrypto gives us crypt() and gen_salt(), so passwords are stored hashed, never in plain text
