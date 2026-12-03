@@ -28,3 +28,35 @@ main {
   max-width: 960px;
   margin: 0 auto;
 }
+
+/* Small screens (e.g. a phone): the toolbar does not fit on one line,
+   so the page links move to their own row below the title and Logout */
+@media (max-width: 600px) {
+  .app-toolbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .app-title {
+    font-size: 1.2rem;
+    margin-right: 0;
+  }
+
+  .app-toolbar nav {
+    order: 3;            /* after the title and the Logout button */
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .app-toolbar nav a {
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  main {
+    padding: 12px;
+  }
+}
