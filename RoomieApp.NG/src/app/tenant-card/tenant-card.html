@@ -3,16 +3,62 @@
     <mat-card-title>{{ tenant.name }}</mat-card-title>
     <mat-card-subtitle>Tenant ID: {{ tenant.tenantId }}</mat-card-subtitle>
   </mat-card-header>
-  <mat-card-content>
-    <div class="details">
-      <strong>Household:</strong> <span>{{ tenant.householdName }}</span>
-      <strong>Email:</strong> <span>{{ tenant.email }}</span>
-      <strong>Moved in:</strong> <span>{{ tenant.moveInDate | date: 'dd.MM.yyyy' }}</span>
-    </div>
-  </mat-card-content>
-  <mat-card-actions align="end">
-    <button mat-button color="warn" (click)="deleteTenant()">
-      <mat-icon>delete</mat-icon> Delete
-    </button>
-  </mat-card-actions>
+
+  @if (editing) {
+    <!-- Edit form with the same validation rules as the add form (L7) -->
+    <form #editForm="ngForm" (ngSubmit)="saveTenant(editForm)" novalidate>
+      <mat-card-content class="edit-form">
+        <mat-form-field>
+          <mat-label>Name</mat-label>
+          <input matInput name="name" [(ngModel)]="editTenant.name" #name="ngModel" required minlength="2" maxlength="50" />
+          <mat-error>
+            @if (name.errors?.['required']) { Name is required. }
+            @if (name.errors?.['minlength']) { Name must be at least 2 characters. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput name="email" type="email" [(ngModel)]="editTenant.email" #email="ngModel" required email maxlength="50" />
+          <mat-error>
+            @if (email.errors?.['required']) { Email is required. }
+            @if (email.errors?.['email']) { Enter a valid email, e.g. anna@example.com. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Move-in date</mat-label>
+          <input matInput name="moveInDate" type="date" [(ngModel)]="editTenant.moveInDate" required />
+          <mat-error>Move-in date is required.</mat-error>
+        </mat-form-field>
+
+        <p class="hint">Household: {{ tenant.householdName }} (cannot be changed)</p>
+
+        @if (editError) {
+          <p class="form-error">{{ editError }}</p>
+        }
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="editForm.invalid">Save</button>
+      </mat-card-actions>
+    </form>
+  } @else {
+    <mat-card-content>
+      <div class="details">
+        <strong>Household:</strong> <span>{{ tenant.householdName }}</span>
+        <strong>Email:</strong> <span>{{ tenant.email }}</span>
+        <strong>Moved in:</strong> <span>{{ tenant.moveInDate | date: 'dd.MM.yyyy' }}</span>
+      </div>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button (click)="startEdit()">
+        <mat-icon>edit</mat-icon> Edit
+      </button>
+      <button mat-button color="warn" (click)="deleteTenant()">
+        <mat-icon>delete</mat-icon> Delete
+      </button>
+    </mat-card-actions>
+  }
 </mat-card>

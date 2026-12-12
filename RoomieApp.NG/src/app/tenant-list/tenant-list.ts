@@ -128,6 +128,13 @@ export class TenantList implements OnInit {
     this.cdr.markForCheck();
   }
 
+  // Called by the card's @Output when a roommate has been updated
+  onTenantUpdated(updatedTenant: Tenant): void {
+    this.tenants = this.tenants.map(tenant => tenant.tenantId === updatedTenant.tenantId ? updatedTenant : tenant);
+    this.applyFiltersAndSort();
+    this.cdr.markForCheck();
+  }
+
   private emptyTenant(): Tenant {
     return { tenantId: '', householdId: '', name: '', email: '', moveInDate: '' };
   }

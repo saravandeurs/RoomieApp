@@ -105,7 +105,7 @@
 
   <div class="card-grid">
     @for (t of filteredTenants; track t.tenantId) {
-      <app-tenant-card [tenant]="t" (deleted)="onTenantDeleted($event)"></app-tenant-card>
+      <app-tenant-card [tenant]="t" (deleted)="onTenantDeleted($event)" (updated)="onTenantUpdated($event)"></app-tenant-card>
     }
   </div>
 }
