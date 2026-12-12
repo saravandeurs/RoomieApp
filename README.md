@@ -6,6 +6,8 @@ generate next month's schedule so everyone ends up with roughly the same number 
 
 Exam project for **Designing & Developing**, CBS, autumn 2026.
 
+**Source code on GitHub:** https://github.com/saravandeurs/RoomieApp
+
 ## Tech stack
 
 | Layer    | Technology |
