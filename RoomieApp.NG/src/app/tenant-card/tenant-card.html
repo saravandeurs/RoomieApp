@@ -7,7 +7,7 @@
     <div class="details">
       <strong>Household:</strong> <span>{{ tenant.householdName }}</span>
       <strong>Email:</strong> <span>{{ tenant.email }}</span>
-      <strong>Moved in:</strong> <span>{{ tenant.moveInDate | date }}</span>
+      <strong>Moved in:</strong> <span>{{ tenant.moveInDate | date: 'dd.MM.yyyy' }}</span>
     </div>
   </mat-card-content>
   <mat-card-actions align="end">

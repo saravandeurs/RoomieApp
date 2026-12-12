@@ -56,7 +56,7 @@
             @for (task of p.tasks; track $index) {
               <li>
                 <span>{{ choreNames[task.choreId] || task.choreId }}</span>
-                <span class="meta">{{ task.dueDate.slice(8) }}/{{ task.dueDate.slice(5, 7) }} · {{ task.points }} pts</span>
+                <span class="meta">{{ task.dueDate | date: 'dd.MM.yyyy' }} · {{ task.points }} pts</span>
               </li>
             } @empty {
               <li class="meta">No chores</li>
@@ -149,7 +149,7 @@
 
         <ul class="details">
           <li><span>Roommate</span>{{ tenantLabel(schedule.tenantId) }}</li>
-          <li><span>Due date</span>{{ schedule.dueDate }}</li>
+          <li><span>Due date</span>{{ schedule.dueDate | date: 'dd.MM.yyyy' }}</li>
           <li><span>Id</span>{{ schedule.scheduleId }}</li>
         </ul>
 

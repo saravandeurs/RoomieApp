@@ -40,7 +40,7 @@
             <li>
               <span>Next chore</span>
               @if (s.nextChore) {
-                {{ s.nextChore.choreDescription }} · {{ s.nextChore.dueDate }}
+                {{ s.nextChore.choreDescription }} · {{ s.nextChore.dueDate | date: 'dd.MM.yyyy' }}
               } @else {
                 All done
               }
@@ -55,7 +55,7 @@
                 <li>
                   <div class="chore-info">
                     <strong>{{ c.choreDescription }}</strong>
-                    <span>{{ c.roomName }} · {{ c.dueDate }}</span>
+                    <span>{{ c.roomName }} · {{ c.dueDate | date: 'dd.MM.yyyy' }}</span>
                   </div>
                   <span class="status"
                         [class.ok]="c.status === 'Completed'"

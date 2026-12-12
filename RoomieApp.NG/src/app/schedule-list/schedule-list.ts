@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { from, concatMap } from 'rxjs';
@@ -24,7 +25,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-schedule-list',
-  imports: [FormsModule, ScheduleCalendar, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, DatePipe, ScheduleCalendar, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './schedule-list.html',
   styleUrl: './schedule-list.css'
 })

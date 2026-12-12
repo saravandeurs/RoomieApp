@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ChoreAssignment } from '../models/chore-assignment';
 import { OverviewService } from '../services/overview';
@@ -19,7 +20,7 @@ export interface TenantStats {
 
 @Component({
   selector: 'app-overview',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './overview.html',
   styleUrl: './overview.css'
 })
